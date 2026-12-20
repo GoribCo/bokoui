@@ -1,94 +1,706 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="aurora" data-mode="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>bokoui</title>
-  <meta name="description" content="Themeable UI components for Tailwind CSS v4 and React Native, with 20 design styles and light/dark modes.">
-  <style>
-    :root {
-      --bg: #fafafa; --fg: #171717; --muted: #666; --card: #fff; --border: #e4e4e7; --accent: #4f46e5; --code: #f4f4f5;
-      color-scheme: light dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #0b0b0f; --fg: #f4f4f5; --muted: #a1a1aa; --card: #15151b; --border: #27272f; --accent: #818cf8; --code: #1c1c24; }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.55; }
-    main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.25rem 3rem; }
-    h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); margin: 0 0 .5rem; letter-spacing: -.03em; }
-    h2 { font-size: 1.25rem; margin: 3rem 0 1rem; }
-    .lead { color: var(--muted); font-size: 1.15rem; max-width: 40rem; margin: 0 0 1.5rem; }
-    pre { background: var(--code); border: 1px solid var(--border); border-radius: .6rem; padding: .75rem 1rem; overflow-x: auto; margin: 0; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; }
-    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: .9rem; padding: 1.25rem; display: flex; flex-direction: column; gap: .35rem; }
-    .card h3 { margin: 0; font-size: 1.1rem; }
-    .card p { margin: 0; color: var(--muted); font-size: .95rem; flex: 1; }
-    .links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
-    a { color: inherit; }
-    .btn { text-decoration: none; font-size: .9rem; padding: .4rem .8rem; border-radius: .5rem; border: 1px solid var(--border); }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { color: #fff; opacity: .9; }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    footer { margin-top: 3rem; color: var(--muted); font-size: .9rem; display: flex; gap: 1rem; flex-wrap: wrap; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bokoui: themeable components for React, Vue and Expo</title>
+<meta name="description" content="Themeable UI components for Tailwind CSS v4 and React Native. Pick a design style, see it live, and open the React, Vue and Expo demos.">
+<meta property="og:title" content="bokoui">
+<meta property="og:description" content="One component library for React, Vue and Expo. Pick a design style and see it live.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='20' height='20' x='2' y='2' rx='5' fill='%230f766e'/%3E%3Crect width='20' height='20' x='10' y='10' rx='10' fill='%23f59e0b'/%3E%3C/svg%3E">
+<script>
+/* GENERATED theme list: sync-themes.mjs */
+var THEMES = [["flat","Flat"],["material","Material"],["swiss","Swiss"],["brutalism","Brutalism"],["neo-brutalism","Neo-Brutalism"],["monochrome","Monochrome"],["oled","Dark / OLED"],["fluent","Fluent"],["minimalism","Minimalism"],["bento","Bento"],["material-3","Material 3"],["soft-ui","Soft UI"],["neumorphism","Neumorphism"],["claymorphism","Claymorphism"],["skeuomorphism","Skeuomorphism"],["terminal","Terminal"],["synthwave","Synthwave"],["glassmorphism","Glassmorphism"],["liquid-glass","Liquid Glass"],["aurora","Aurora"],["cybercore","Cybercore"],["cyberpunk","Cyberpunk"],["scrapbook","Scrapbook"],["surrealism","Surrealism"],["y2k","Y2K Aesthetic"],["pixel-art","Pixel Art"],["editorial","Editorial Design"],["maximalism","Maximalism"],["luxury","Luxury Typography"],["sketch","Conceptual Sketch"],["ethereal","Ethereal"],["bohemian","Bohemian"],["victorian","Victorian"],["wabi-sabi","Wabi-Sabi"]];
+/* END theme list */
+// Same storage keys as bokoui's ThemeProvider: on the hosted site the demos open in the style picked here.
+var STYLE_KEY = "bokoui-theme-style", MODE_KEY = "bokoui-theme-mode";
+var store = {
+  get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+var darkQuery = matchMedia("(prefers-color-scheme: dark)");
+var state = { style: store.get(STYLE_KEY), mode: store.get(MODE_KEY) };
+if (!THEMES.some(function (t) { return t[0] === state.style; })) state.style = "aurora";
+if (["light", "dark", "system"].indexOf(state.mode) < 0) state.mode = "system";
+function resolvedMode() { return state.mode === "system" ? (darkQuery.matches ? "dark" : "light") : state.mode; }
+function paintRoot() {
+  var d = document.documentElement;
+  d.dataset.theme = state.style; d.dataset.mode = resolvedMode(); d.style.colorScheme = resolvedMode();
+}
+paintRoot();
+document.documentElement.classList.add("js");
+</script>
+<style>
+/* GENERATED themes: sync-themes.mjs */
+:where([data-theme]){--bokoui-card-backdrop:initial;--bokoui-card-bg:initial;--bokoui-card-border:initial;--bokoui-card-border-width:initial;--bokoui-card-image:initial;--bokoui-card-shadow:initial;--bokoui-control-backdrop:initial;--bokoui-control-bg:initial;--bokoui-control-border:initial;--bokoui-control-image:initial;--bokoui-control-shadow:initial;--bokoui-field-bg:initial;--bokoui-field-border-effect:initial;--bokoui-field-image:initial;--bokoui-field-shadow:initial;--bokoui-page-bg:initial;--bokoui-page-image:initial;--bokoui-pressed-bg:initial;--bokoui-pressed-image:initial;--bokoui-pressed-shadow:initial;--bokoui-solid-border:initial;--bokoui-solid-image:initial;--bokoui-solid-shadow:initial}
+:where([data-theme]){--bokoui-radius-control:0.5rem;--bokoui-radius-button:0.5rem;--bokoui-radius-card:0.75rem;--bokoui-border-width:1px;--bokoui-border-strength:0%;--bokoui-ink-tone:60%;--bokoui-shadow-button:none;--bokoui-shadow-button-hover:none;--bokoui-shift-hover:0 0;--bokoui-shift-active:0 0;--bokoui-font:var(--font-geist-sans, ui-sans-serif), system-ui, -apple-system, "Segoe UI", sans-serif;--bokoui-font-heading:var(--bokoui-font);--bokoui-font-mono:var(--font-geist-mono, ui-monospace), "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;--bokoui-heading-weight:600;--bokoui-heading-tracking:-0.02em;--bokoui-heading-transform:none;--bokoui-text-leading:1.6;--bokoui-btn-weight:500;--bokoui-btn-transform:none;--bokoui-btn-tracking:normal;--bokoui-ring-width:2px;--bokoui-ring-offset:2px;--bokoui-duration:150ms;--bokoui-ease:cubic-bezier(0.4, 0, 0.2, 1);--bokoui-disabled-opacity:0.5}:where([data-theme]:not([data-mode="dark"])){--bokoui-bg:#ffffff;--bokoui-fg:#171717;--bokoui-surface:#fafafa;--bokoui-muted:#f4f4f5;--bokoui-muted-fg:#52525b;--bokoui-border:#d4d4d8;--bokoui-field:#ffffff;--bokoui-field-border:#8b8b95;--bokoui-ring:#2563eb;--bokoui-primary:#2563eb;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#475569;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#7c3aed;--bokoui-accent-fg:#ffffff;--bokoui-neutral:#27272a;--bokoui-neutral-fg:#fafafa;--bokoui-success:#15803d;--bokoui-success-fg:#ffffff;--bokoui-warning:#f59e0b;--bokoui-warning-fg:#171717;--bokoui-danger:#dc2626;--bokoui-danger-fg:#ffffff;--bokoui-info:#0369a1;--bokoui-info-fg:#ffffff;--bokoui-hover-mix:black 10%;--bokoui-active-mix:black 18%;--bokoui-shadow-color:rgb(0 0 0 / 0.2)}:where([data-theme][data-mode="dark"]){--bokoui-bg:#0a0a0a;--bokoui-fg:#ededed;--bokoui-surface:#141414;--bokoui-muted:#1f1f23;--bokoui-muted-fg:#a1a1aa;--bokoui-border:#2e2e33;--bokoui-field:#0a0a0a;--bokoui-field-border:#71717a;--bokoui-ring:#60a5fa;--bokoui-primary:#60a5fa;--bokoui-primary-fg:#0a0a0a;--bokoui-secondary:#94a3b8;--bokoui-secondary-fg:#0a0a0a;--bokoui-accent:#a78bfa;--bokoui-accent-fg:#0a0a0a;--bokoui-neutral:#e4e4e7;--bokoui-neutral-fg:#171717;--bokoui-success:#4ade80;--bokoui-success-fg:#0a0a0a;--bokoui-warning:#fbbf24;--bokoui-warning-fg:#0a0a0a;--bokoui-danger:#f87171;--bokoui-danger-fg:#0a0a0a;--bokoui-info:#38bdf8;--bokoui-info-fg:#0a0a0a;--bokoui-hover-mix:white 14%;--bokoui-active-mix:white 24%;--bokoui-shadow-color:rgb(0 0 0 / 0.6)}
+[data-theme="material"]{--bokoui-radius-control:0.25rem;--bokoui-radius-button:9999px;--bokoui-radius-card:0.75rem;--bokoui-shadow-button:0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);--bokoui-shadow-button-hover:0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);--bokoui-font:var(--font-roboto, Roboto), system-ui, -apple-system, "Segoe UI", sans-serif;--bokoui-heading-weight:500;--bokoui-heading-tracking:0;--bokoui-btn-weight:500;--bokoui-btn-tracking:0.01em;--bokoui-ease:cubic-bezier(0.2, 0, 0, 1);--bokoui-duration:200ms}[data-theme="material"]:not([data-mode="dark"]){--bokoui-bg:#fffbfe;--bokoui-fg:#1c1b1f;--bokoui-surface:#f7f2fa;--bokoui-muted:#e7e0ec;--bokoui-muted-fg:#49454f;--bokoui-border:#cac4d0;--bokoui-field:#fffbfe;--bokoui-field-border:#79747e;--bokoui-ring:#6750a4;--bokoui-primary:#6750a4;--bokoui-secondary:#625b71;--bokoui-accent:#7d5260;--bokoui-neutral:#49454f;--bokoui-neutral-fg:#ffffff;--bokoui-success:#386a20;--bokoui-danger:#b3261e;--bokoui-info:#00639b}[data-theme="material"][data-mode="dark"]{--bokoui-bg:#141218;--bokoui-fg:#e6e0e9;--bokoui-surface:#1d1b20;--bokoui-muted:#2b2930;--bokoui-muted-fg:#cac4d0;--bokoui-border:#49454f;--bokoui-field:#141218;--bokoui-field-border:#938f99;--bokoui-ring:#d0bcff;--bokoui-primary:#d0bcff;--bokoui-primary-fg:#381e72;--bokoui-secondary:#ccc2dc;--bokoui-secondary-fg:#332d41;--bokoui-accent:#efb8c8;--bokoui-accent-fg:#492532;--bokoui-neutral:#e6e0e9;--bokoui-neutral-fg:#1c1b1f;--bokoui-success:#a3d78a;--bokoui-danger:#f2b8b5;--bokoui-info:#99cbff}
+[data-theme="swiss"]{--bokoui-radius-control:0;--bokoui-radius-button:0;--bokoui-radius-card:0;--bokoui-border-width:2px;--bokoui-border-strength:0%;--bokoui-font:"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;--bokoui-heading-weight:700;--bokoui-heading-tracking:-0.035em;--bokoui-text-leading:1.5;--bokoui-btn-weight:700;--bokoui-btn-tracking:0.02em;--bokoui-ring-offset:3px;--bokoui-duration:100ms}[data-theme="swiss"]:not([data-mode="dark"]){--bokoui-bg:#ffffff;--bokoui-fg:#000000;--bokoui-surface:#f2f2f2;--bokoui-muted:#ececec;--bokoui-muted-fg:#4d4d4d;--bokoui-border:#000000;--bokoui-field:#ffffff;--bokoui-field-border:#000000;--bokoui-ring:#000000;--bokoui-primary:#d10012;--bokoui-secondary:#000000;--bokoui-accent:#0b3d91;--bokoui-neutral:#4d4d4d;--bokoui-neutral-fg:#ffffff;--bokoui-success:#0a6b2d;--bokoui-danger:#b00010;--bokoui-info:#0b3d91}[data-theme="swiss"][data-mode="dark"]{--bokoui-bg:#000000;--bokoui-fg:#ffffff;--bokoui-surface:#141414;--bokoui-muted:#1f1f1f;--bokoui-muted-fg:#b3b3b3;--bokoui-border:#ffffff;--bokoui-field:#000000;--bokoui-field-border:#ffffff;--bokoui-ring:#ffffff;--bokoui-primary:#ff4d5a;--bokoui-secondary:#ffffff;--bokoui-accent:#6ea0ff;--bokoui-neutral:#d9d9d9;--bokoui-neutral-fg:#000000;--bokoui-success:#4ade80;--bokoui-danger:#ff6b76;--bokoui-info:#6ea0ff}
+[data-theme="brutalism"]{--bokoui-radius-control:0;--bokoui-radius-button:0;--bokoui-radius-card:0;--bokoui-border-width:3px;--bokoui-border-strength:100%;--bokoui-font:ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;--bokoui-heading-weight:800;--bokoui-heading-tracking:0.02em;--bokoui-heading-transform:uppercase;--bokoui-text-leading:1.5;--bokoui-btn-weight:700;--bokoui-btn-transform:uppercase;--bokoui-btn-tracking:0.04em;--bokoui-ring-width:3px;--bokoui-duration:0ms}[data-theme="brutalism"]:not([data-mode="dark"]){--bokoui-bg:#ffffff;--bokoui-fg:#000000;--bokoui-surface:#f0f0f0;--bokoui-muted:#e6e6e6;--bokoui-muted-fg:#404040;--bokoui-border:#000000;--bokoui-field:#ffffff;--bokoui-field-border:#000000;--bokoui-ring:#0000ff;--bokoui-primary:#0000ee;--bokoui-secondary:#000000;--bokoui-accent:#c2000b;--bokoui-neutral:#808080;--bokoui-neutral-fg:#000000;--bokoui-success:#006400;--bokoui-danger:#c2000b;--bokoui-info:#0000ee}[data-theme="brutalism"][data-mode="dark"]{--bokoui-bg:#000000;--bokoui-fg:#ffffff;--bokoui-surface:#111111;--bokoui-muted:#1a1a1a;--bokoui-muted-fg:#bfbfbf;--bokoui-border:#ffffff;--bokoui-field:#000000;--bokoui-field-border:#ffffff;--bokoui-ring:#ffee00;--bokoui-primary:#ffee00;--bokoui-primary-fg:#000000;--bokoui-secondary:#ffffff;--bokoui-accent:#ff5c5c;--bokoui-neutral:#bfbfbf;--bokoui-success:#39ff88;--bokoui-danger:#ff5c5c;--bokoui-info:#7aa2ff}
+[data-theme="neo-brutalism"]{--bokoui-radius-control:0.5rem;--bokoui-radius-button:0.5rem;--bokoui-radius-card:0.5rem;--bokoui-border-width:2px;--bokoui-border-strength:100%;--bokoui-ink-tone:25%;--bokoui-shadow-button:4px 4px 0 0 var(--bokoui-shadow-color);--bokoui-shadow-button-hover:2px 2px 0 0 var(--bokoui-shadow-color);--bokoui-shift-hover:2px 2px;--bokoui-shift-active:4px 4px;--bokoui-font:var(--font-geist-sans, ui-sans-serif), system-ui, -apple-system, "Segoe UI", sans-serif;--bokoui-heading-weight:800;--bokoui-heading-tracking:-0.03em;--bokoui-btn-weight:700;--bokoui-ring-width:3px;--bokoui-duration:100ms}[data-theme="neo-brutalism"]:not([data-mode="dark"]){--bokoui-bg:#fff4e0;--bokoui-fg:#000000;--bokoui-surface:#ffffff;--bokoui-muted:#ffe8c2;--bokoui-muted-fg:#3d3d3d;--bokoui-border:#000000;--bokoui-field:#ffffff;--bokoui-field-border:#000000;--bokoui-ring:#7c3aed;--bokoui-primary:#ffd23f;--bokoui-primary-fg:#000000;--bokoui-secondary:#4ecdc4;--bokoui-secondary-fg:#000000;--bokoui-accent:#ff6bcb;--bokoui-accent-fg:#000000;--bokoui-neutral:#000000;--bokoui-neutral-fg:#ffffff;--bokoui-success:#06d6a0;--bokoui-success-fg:#000000;--bokoui-warning:#ffb703;--bokoui-warning-fg:#000000;--bokoui-danger:#ff5c5c;--bokoui-danger-fg:#000000;--bokoui-info:#4cc9f0;--bokoui-info-fg:#000000;--bokoui-hover-mix:black 0%;--bokoui-active-mix:black 0%;--bokoui-shadow-color:#000000}[data-theme="neo-brutalism"][data-mode="dark"]{--bokoui-bg:#1a1a1a;--bokoui-fg:#ffffff;--bokoui-surface:#262626;--bokoui-muted:#333333;--bokoui-muted-fg:#d4d4d4;--bokoui-border:#ffffff;--bokoui-field:#1a1a1a;--bokoui-field-border:#ffffff;--bokoui-ring:#ffd23f;--bokoui-primary:#ffd23f;--bokoui-secondary:#4ecdc4;--bokoui-accent:#ff6bcb;--bokoui-neutral:#ffffff;--bokoui-neutral-fg:#000000;--bokoui-success:#06d6a0;--bokoui-warning:#ffb703;--bokoui-danger:#ff5c5c;--bokoui-info:#4cc9f0;--bokoui-primary-fg:#000000;--bokoui-hover-mix:white 0%;--bokoui-active-mix:white 0%;--bokoui-shadow-color:#ffffff}
+[data-theme="monochrome"]{--bokoui-radius-control:0.25rem;--bokoui-radius-button:0.25rem;--bokoui-radius-card:0.25rem;--bokoui-font:var(--font-geist-sans, ui-sans-serif), system-ui, -apple-system, "Segoe UI", sans-serif;--bokoui-heading-weight:500;--bokoui-btn-weight:500}[data-theme="monochrome"]:not([data-mode="dark"]){--bokoui-bg:#ffffff;--bokoui-fg:#0a0a0a;--bokoui-surface:#f7f7f7;--bokoui-muted:#efefef;--bokoui-muted-fg:#525252;--bokoui-border:#d4d4d4;--bokoui-field:#ffffff;--bokoui-field-border:#737373;--bokoui-ring:#0a0a0a;--bokoui-primary:#0a0a0a;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#525252;--bokoui-accent:#737373;--bokoui-neutral:#6b6b6b;--bokoui-neutral-fg:#ffffff;--bokoui-success:#404040;--bokoui-warning:#a3a3a3;--bokoui-warning-fg:#0a0a0a;--bokoui-danger:#171717;--bokoui-info:#5c5c5c}[data-theme="monochrome"][data-mode="dark"]{--bokoui-bg:#0a0a0a;--bokoui-fg:#f5f5f5;--bokoui-surface:#141414;--bokoui-muted:#202020;--bokoui-muted-fg:#a3a3a3;--bokoui-border:#333333;--bokoui-field:#0a0a0a;--bokoui-field-border:#737373;--bokoui-ring:#f5f5f5;--bokoui-primary:#f5f5f5;--bokoui-secondary:#a3a3a3;--bokoui-accent:#8c8c8c;--bokoui-neutral:#404040;--bokoui-neutral-fg:#f5f5f5;--bokoui-success:#d4d4d4;--bokoui-warning:#737373;--bokoui-warning-fg:#ffffff;--bokoui-danger:#ffffff;--bokoui-info:#bdbdbd;--bokoui-primary-fg:#0a0a0a;--bokoui-secondary-fg:#0a0a0a;--bokoui-accent-fg:#0a0a0a;--bokoui-success-fg:#0a0a0a;--bokoui-danger-fg:#0a0a0a;--bokoui-info-fg:#0a0a0a}
+[data-theme="oled"]{--bokoui-radius-control:0.75rem;--bokoui-radius-button:0.75rem;--bokoui-radius-card:1rem;--bokoui-font:var(--font-geist-sans, ui-sans-serif), system-ui, -apple-system, "Segoe UI", sans-serif;--bokoui-heading-weight:600;--bokoui-btn-weight:600}[data-theme="oled"]:not([data-mode="dark"]){--bokoui-bg:#ffffff;--bokoui-fg:#0a0a0a;--bokoui-surface:#f5f5f5;--bokoui-muted:#ececec;--bokoui-muted-fg:#525252;--bokoui-border:#e0e0e0;--bokoui-field:#ffffff;--bokoui-field-border:#8a8a8a;--bokoui-ring:#0a84ff;--bokoui-primary:#0060df;--bokoui-secondary:#3f3f46;--bokoui-accent:#a21caf;--bokoui-neutral:#0a0a0a;--bokoui-neutral-fg:#ffffff}[data-theme="oled"][data-mode="dark"]{--bokoui-bg:#000000;--bokoui-fg:#f2f2f2;--bokoui-surface:#0a0a0a;--bokoui-muted:#161616;--bokoui-muted-fg:#a0a0a0;--bokoui-border:#232323;--bokoui-field:#000000;--bokoui-field-border:#6b6b6b;--bokoui-ring:#4da3ff;--bokoui-primary:#4da3ff;--bokoui-secondary:#a1a1aa;--bokoui-accent:#d58cff;--bokoui-neutral:#f2f2f2;--bokoui-neutral-fg:#000000;--bokoui-success:#30d158;--bokoui-warning:#ffd60a;--bokoui-danger:#ff6961;--bokoui-info:#64d2ff;--bokoui-hover-mix:white 16%;--bokoui-active-mix:white 26%;--bokoui-shadow-color:rgb(0 0 0 / 1)}
+[data-theme="fluent"]{--bokoui-radius-control:0.25rem;--bokoui-radius-button:0.25rem;--bokoui-radius-card:0.5rem;--bokoui-shadow-button:0 1px 2px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);--bokoui-shadow-button-hover:0 2px 4px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);--bokoui-font:"Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;--bokoui-font-heading:"Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;--bokoui-heading-weight:600;--bokoui-heading-tracking:-0.01em;--bokoui-btn-weight:600;--bokoui-duration:120ms;--bokoui-ease:cubic-bezier(0.33, 0, 0.67, 1)}[data-theme="fluent"]:not([data-mode="dark"]){--bokoui-bg:#ffffff;--bokoui-fg:#242424;--bokoui-surface:#fafafa;--bokoui-muted:#f0f0f0;--bokoui-muted-fg:#424242;--bokoui-border:#d1d1d1;--bokoui-field:#ffffff;--bokoui-field-border:#707070;--bokoui-ring:#0f6cbd;--bokoui-primary:#0f6cbd;--bokoui-secondary:#5c5c5c;--bokoui-accent:#8764b8;--bokoui-accent-fg:#ffffff;--bokoui-neutral:#242424;--bokoui-success:#107c10;--bokoui-warning:#f7630c;--bokoui-warning-fg:#000000;--bokoui-danger:#b10e1c;--bokoui-info:#0f548c}[data-theme="fluent"][data-mode="dark"]{--bokoui-bg:#292929;--bokoui-fg:#ffffff;--bokoui-surface:#333333;--bokoui-muted:#3d3d3d;--bokoui-muted-fg:#d6d6d6;--bokoui-border:#525252;--bokoui-field:#292929;--bokoui-field-border:#9a9a9a;--bokoui-ring:#479ef5;--bokoui-primary:#479ef5;--bokoui-primary-fg:#000000;--bokoui-secondary:#adadad;--bokoui-accent:#b4a0ff;--bokoui-neutral:#ffffff;--bokoui-neutral-fg:#242424;--bokoui-success:#54b054;--bokoui-warning:#faa06b;--bokoui-danger:#f1707b;--bokoui-info:#6cb8f6;--bokoui-shadow-color:rgb(0 0 0 / 0.5)}
+[data-theme="minimalism"]{--bokoui-radius-control:0.375rem;--bokoui-radius-button:0.375rem;--bokoui-radius-card:0.5rem;--bokoui-heading-weight:500;--bokoui-heading-tracking:-0.01em}[data-theme="minimalism"]:not([data-mode="dark"]){--bokoui-bg:#ffffff;--bokoui-fg:#111111;--bokoui-surface:#ffffff;--bokoui-muted:#f5f5f5;--bokoui-muted-fg:#5c5c5c;--bokoui-border:#e6e6e6;--bokoui-field:#ffffff;--bokoui-field-border:#8a8a8a;--bokoui-ring:#111111;--bokoui-primary:#111111;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#555555;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#6b6b6b;--bokoui-accent-fg:#ffffff}[data-theme="minimalism"][data-mode="dark"]{--bokoui-bg:#0b0b0b;--bokoui-fg:#f2f2f2;--bokoui-surface:#0b0b0b;--bokoui-muted:#1a1a1a;--bokoui-muted-fg:#a3a3a3;--bokoui-border:#262626;--bokoui-field:#0b0b0b;--bokoui-field-border:#5e5e5e;--bokoui-ring:#f2f2f2;--bokoui-primary:#f2f2f2;--bokoui-primary-fg:#0b0b0b;--bokoui-secondary:#a3a3a3;--bokoui-secondary-fg:#0b0b0b;--bokoui-accent:#d4d4d4;--bokoui-accent-fg:#0b0b0b}
+[data-theme="bento"]{--bokoui-radius-control:0.875rem;--bokoui-radius-button:0.875rem;--bokoui-radius-card:1.75rem;--bokoui-heading-weight:700;--bokoui-heading-tracking:-0.03em;--bokoui-card-border-width:0px}[data-theme="bento"]:not([data-mode="dark"]){--bokoui-bg:#eef0f4;--bokoui-fg:#14161a;--bokoui-surface:#ffffff;--bokoui-muted:#e4e7ec;--bokoui-muted-fg:#525a66;--bokoui-border:#dfe3ea;--bokoui-field:#ffffff;--bokoui-field-border:#7a8396;--bokoui-ring:#3b5bfd;--bokoui-primary:#3b5bfd;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#475569;--bokoui-accent:#e8552a;--bokoui-accent-fg:#14110f;--bokoui-card-shadow:0 1px 2px rgba(16,24,40,0.05), 0 8px 24px rgba(16,24,40,0.05)}[data-theme="bento"][data-mode="dark"]{--bokoui-bg:#0e1014;--bokoui-fg:#eceff4;--bokoui-surface:#171a21;--bokoui-muted:#20242d;--bokoui-muted-fg:#a5adbb;--bokoui-border:#262b35;--bokoui-field:#0e1014;--bokoui-field-border:#6b7384;--bokoui-ring:#7d93ff;--bokoui-primary:#7d93ff;--bokoui-primary-fg:#0e1014;--bokoui-accent:#ff8a63;--bokoui-accent-fg:#0e1014;--bokoui-card-shadow:0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.25)}
+[data-theme="material-3"]{--bokoui-radius-control:0.75rem;--bokoui-radius-button:999px;--bokoui-radius-card:0.75rem;--bokoui-heading-weight:400;--bokoui-heading-tracking:0em;--bokoui-btn-weight:500;--bokoui-card-border-width:0px}[data-theme="material-3"]:not([data-mode="dark"]){--bokoui-bg:#fef7ff;--bokoui-fg:#1d1b20;--bokoui-surface:#f3edf7;--bokoui-muted:#e7e0ec;--bokoui-muted-fg:#49454f;--bokoui-border:#cac4d0;--bokoui-field:#fef7ff;--bokoui-field-border:#79747e;--bokoui-ring:#6750a4;--bokoui-primary:#6750a4;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#625b71;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#7d5260;--bokoui-accent-fg:#ffffff}[data-theme="material-3"][data-mode="dark"]{--bokoui-bg:#141218;--bokoui-fg:#e6e0e9;--bokoui-surface:#211f26;--bokoui-muted:#2b2930;--bokoui-muted-fg:#cac4d0;--bokoui-border:#49454f;--bokoui-field:#141218;--bokoui-field-border:#938f99;--bokoui-ring:#d0bcff;--bokoui-primary:#d0bcff;--bokoui-primary-fg:#381e72;--bokoui-secondary:#ccc2dc;--bokoui-secondary-fg:#332d41;--bokoui-accent:#efb8c8;--bokoui-accent-fg:#492532}
+[data-theme="soft-ui"]{--bokoui-radius-control:1rem;--bokoui-radius-button:1rem;--bokoui-radius-card:1.5rem;--bokoui-heading-weight:700;--bokoui-heading-tracking:-0.02em;--bokoui-card-border-width:0px;--bokoui-control-bg:var(--bokoui-surface);--bokoui-pressed-bg:var(--bokoui-muted);--bokoui-field-bg:var(--bokoui-field)}[data-theme="soft-ui"]:not([data-mode="dark"]){--bokoui-bg:#eef1f8;--bokoui-fg:#1f2437;--bokoui-surface:#f6f8fd;--bokoui-muted:#e6eaf4;--bokoui-muted-fg:#555d78;--bokoui-border:#dbe1ef;--bokoui-field:#f6f8fd;--bokoui-field-border:#7a83a3;--bokoui-ring:#6c5ce7;--bokoui-primary:#6c5ce7;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#5b6486;--bokoui-accent:#0b7f70;--bokoui-accent-fg:#ffffff;--bokoui-card-shadow:0 12px 32px rgba(108,120,170,0.18), 0 2px 6px rgba(108,120,170,0.10), inset 0 1px 0 rgba(255,255,255,0.9);--bokoui-control-shadow:0 6px 16px rgba(108,120,170,0.16), inset 0 1px 0 rgba(255,255,255,0.9);--bokoui-pressed-shadow:inset 0 3px 8px rgba(108,120,170,0.25);--bokoui-field-shadow:inset 0 2px 6px rgba(108,120,170,0.16);--bokoui-solid-image:linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0) 60%);--bokoui-solid-shadow:0 8px 20px rgba(108,92,231,0.35)}[data-theme="soft-ui"][data-mode="dark"]{--bokoui-bg:#1a1d2b;--bokoui-fg:#e9ecf8;--bokoui-surface:#222638;--bokoui-muted:#2b3045;--bokoui-muted-fg:#a6aec9;--bokoui-border:#2f3550;--bokoui-field:#1a1d2b;--bokoui-field-border:#6e769a;--bokoui-ring:#9d8cff;--bokoui-primary:#9d8cff;--bokoui-primary-fg:#12142a;--bokoui-accent:#4fd1bd;--bokoui-accent-fg:#0b1f1c;--bokoui-card-shadow:0 12px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);--bokoui-control-shadow:0 6px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);--bokoui-pressed-shadow:inset 0 3px 8px rgba(0,0,0,0.4);--bokoui-field-shadow:inset 0 2px 6px rgba(0,0,0,0.35);--bokoui-solid-image:linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0) 60%);--bokoui-solid-shadow:0 8px 20px rgba(157,140,255,0.3)}
+[data-theme="neumorphism"]{--bokoui-radius-control:1.25rem;--bokoui-radius-button:1.25rem;--bokoui-radius-card:1.5rem;--bokoui-border-width:1px;--bokoui-ink-tone:50%;--bokoui-heading-weight:700;--bokoui-heading-tracking:-0.02em;--bokoui-card-border-width:0px;--bokoui-control-bg:var(--bokoui-surface);--bokoui-pressed-bg:var(--bokoui-muted);--bokoui-field-bg:var(--bokoui-field)}[data-theme="neumorphism"]:not([data-mode="dark"]){--bokoui-bg:#e4e8f2;--bokoui-fg:#1f2540;--bokoui-surface:#e4e8f2;--bokoui-muted:#d9deea;--bokoui-muted-fg:#4d5670;--bokoui-border:#e4e8f2;--bokoui-field:#e4e8f2;--bokoui-field-border:#6f7896;--bokoui-ring:#6d4ae0;--bokoui-primary:#6d4ae0;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#4d5670;--bokoui-accent:#0b7f70;--bokoui-accent-fg:#ffffff;--bokoui-warning:#b45309;--bokoui-warning-fg:#ffffff;--bokoui-card-shadow:9px 9px 20px #bcc3d4, -9px -9px 20px #ffffff;--bokoui-control-shadow:5px 5px 11px #bcc3d4, -5px -5px 11px #ffffff;--bokoui-pressed-shadow:inset 4px 4px 9px #bcc3d4, inset -4px -4px 9px #ffffff;--bokoui-field-shadow:inset 4px 4px 9px #bcc3d4, inset -4px -4px 9px #ffffff;--bokoui-solid-image:linear-gradient(145deg, #8460f5, #5f3ad6);--bokoui-solid-shadow:6px 6px 14px #bcc3d4, -6px -6px 14px #ffffff}[data-theme="neumorphism"][data-mode="dark"]{--bokoui-bg:#2a2e3d;--bokoui-fg:#e8ebf6;--bokoui-surface:#2a2e3d;--bokoui-muted:#232634;--bokoui-muted-fg:#aab1c8;--bokoui-border:#2a2e3d;--bokoui-field:#2a2e3d;--bokoui-field-border:#7f89a8;--bokoui-ring:#a794ff;--bokoui-primary:#a794ff;--bokoui-primary-fg:#14102e;--bokoui-secondary:#aab1c8;--bokoui-accent:#4fd1bd;--bokoui-accent-fg:#0b1f1c;--bokoui-card-shadow:9px 9px 20px #1c1f2b, -9px -9px 20px #383d50;--bokoui-control-shadow:5px 5px 11px #1c1f2b, -5px -5px 11px #383d50;--bokoui-pressed-shadow:inset 4px 4px 9px #1c1f2b, inset -4px -4px 9px #383d50;--bokoui-field-shadow:inset 4px 4px 9px #1c1f2b, inset -4px -4px 9px #383d50;--bokoui-solid-image:linear-gradient(145deg, #b3a3ff, #8c76f5);--bokoui-solid-shadow:6px 6px 14px #1c1f2b, -6px -6px 14px #383d50}
+[data-theme="claymorphism"]{--bokoui-radius-control:1.25rem;--bokoui-radius-button:1.5rem;--bokoui-radius-card:1.75rem;--bokoui-border-width:1px;--bokoui-heading-weight:800;--bokoui-heading-tracking:-0.02em;--bokoui-btn-weight:700;--bokoui-card-border-width:0px;--bokoui-control-bg:var(--bokoui-surface);--bokoui-pressed-bg:var(--bokoui-muted);--bokoui-field-bg:var(--bokoui-field);--bokoui-page-bg:transparent}[data-theme="claymorphism"]:not([data-mode="dark"]){--bokoui-bg:#ebe6fa;--bokoui-fg:#231a4a;--bokoui-surface:#f6f3ff;--bokoui-muted:#ddd6f5;--bokoui-muted-fg:#50477a;--bokoui-border:#ddd6f5;--bokoui-field:#f6f3ff;--bokoui-field-border:#7f76b8;--bokoui-ring:#7c5cf0;--bokoui-primary:#6a48e8;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#50477a;--bokoui-accent:#b8326a;--bokoui-accent-fg:#ffffff;--bokoui-warning:#b45309;--bokoui-warning-fg:#ffffff;--bokoui-card-shadow:0 12px 28px rgba(111,89,200,0.25), inset 0 5px 10px rgba(255,255,255,0.95), inset 0 -7px 12px rgba(150,130,220,0.22);--bokoui-control-shadow:0 8px 18px rgba(111,89,200,0.22), inset 0 4px 8px rgba(255,255,255,0.95), inset 0 -5px 9px rgba(150,130,220,0.2);--bokoui-pressed-shadow:inset 0 6px 12px rgba(111,89,200,0.28), inset 0 -2px 6px rgba(255,255,255,0.7);--bokoui-field-shadow:inset 0 4px 10px rgba(111,89,200,0.2), inset 0 -2px 4px rgba(255,255,255,0.9);--bokoui-solid-image:linear-gradient(180deg, #8a6df5, #6a48e8);--bokoui-solid-shadow:0 12px 24px rgba(106,72,232,0.4), inset 0 4px 8px rgba(255,255,255,0.45), inset 0 -6px 10px rgba(60,30,160,0.35);--bokoui-page-image:linear-gradient(180deg, #f1edff, #e4defa)}[data-theme="claymorphism"][data-mode="dark"]{--bokoui-bg:#1e1a3a;--bokoui-fg:#f1edff;--bokoui-surface:#2c2754;--bokoui-muted:#373068;--bokoui-muted-fg:#c5bdf0;--bokoui-border:#2c2754;--bokoui-field:#25204a;--bokoui-field-border:#9088cf;--bokoui-ring:#a794ff;--bokoui-primary:#a794ff;--bokoui-primary-fg:#1b1440;--bokoui-secondary:#c5bdf0;--bokoui-accent:#ff8fb8;--bokoui-accent-fg:#33061a;--bokoui-card-shadow:0 12px 28px rgba(0,0,0,0.45), inset 0 4px 8px rgba(255,255,255,0.12), inset 0 -6px 12px rgba(0,0,0,0.35);--bokoui-control-shadow:0 8px 18px rgba(0,0,0,0.4), inset 0 3px 7px rgba(255,255,255,0.12), inset 0 -5px 9px rgba(0,0,0,0.3);--bokoui-pressed-shadow:inset 0 6px 12px rgba(0,0,0,0.45), inset 0 -2px 6px rgba(255,255,255,0.06);--bokoui-field-shadow:inset 0 4px 10px rgba(0,0,0,0.4), inset 0 -2px 4px rgba(255,255,255,0.06);--bokoui-solid-image:linear-gradient(180deg, #b7a7ff, #8f78f5);--bokoui-solid-shadow:0 12px 24px rgba(0,0,0,0.45), inset 0 4px 8px rgba(255,255,255,0.4), inset 0 -6px 10px rgba(40,20,120,0.35);--bokoui-page-image:linear-gradient(180deg, #241f47, #1a1634)}
+[data-theme="skeuomorphism"]{--bokoui-radius-control:0.625rem;--bokoui-radius-button:0.75rem;--bokoui-radius-card:1rem;--bokoui-heading-weight:700;--bokoui-heading-tracking:-0.01em;--bokoui-btn-weight:700;--bokoui-ink-tone:45%;--bokoui-control-bg:var(--bokoui-surface);--bokoui-pressed-bg:var(--bokoui-muted);--bokoui-field-bg:var(--bokoui-field)}[data-theme="skeuomorphism"]:not([data-mode="dark"]){--bokoui-bg:#cfd2d8;--bokoui-fg:#1c1d20;--bokoui-surface:#e6e8ec;--bokoui-muted:#c3c7ce;--bokoui-muted-fg:#41454e;--bokoui-border:#a9adb6;--bokoui-field:#f2f3f5;--bokoui-field-border:#62666f;--bokoui-ring:#6a48e8;--bokoui-primary:#5a38d6;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#41454e;--bokoui-accent:#a3320a;--bokoui-accent-fg:#ffffff;--bokoui-warning:#a14a07;--bokoui-warning-fg:#ffffff;--bokoui-card-image:linear-gradient(180deg, #f4f5f7, #d9dce2);--bokoui-card-shadow:0 3px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -2px 3px rgba(0,0,0,0.12);--bokoui-card-border:#b4b8c0;--bokoui-control-image:linear-gradient(180deg, #fbfbfc, #d3d6dc);--bokoui-control-shadow:0 2px 4px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,1), inset 0 -2px 3px rgba(0,0,0,0.15);--bokoui-control-border:#a9adb6;--bokoui-pressed-image:linear-gradient(180deg, #c9ccd3, #e0e2e7);--bokoui-pressed-shadow:inset 0 3px 6px rgba(0,0,0,0.35);--bokoui-field-image:linear-gradient(180deg, #d8dbe0, #f4f5f7);--bokoui-field-shadow:inset 0 3px 6px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.8);--bokoui-solid-image:linear-gradient(180deg, #8a6df2, #5a38d6);--bokoui-solid-shadow:0 3px 6px rgba(40,20,120,0.45), inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -2px 3px rgba(20,0,90,0.35);--bokoui-solid-border:#4a2cb8}[data-theme="skeuomorphism"][data-mode="dark"]{--bokoui-bg:#1f2023;--bokoui-fg:#ececef;--bokoui-surface:#34363b;--bokoui-muted:#2a2c30;--bokoui-muted-fg:#b0b4bd;--bokoui-border:#4a4d55;--bokoui-field:#17181a;--bokoui-field-border:#7d818b;--bokoui-ring:#a794ff;--bokoui-primary:#a794ff;--bokoui-primary-fg:#140f33;--bokoui-secondary:#b0b4bd;--bokoui-accent:#ff9a6b;--bokoui-accent-fg:#2a0f00;--bokoui-card-image:linear-gradient(180deg, #4a4d54, #34363b);--bokoui-card-shadow:0 3px 8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -2px 3px rgba(0,0,0,0.35);--bokoui-card-border:#202226;--bokoui-control-image:linear-gradient(180deg, #5a5d65, #3d3f45);--bokoui-control-shadow:0 2px 5px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -2px 3px rgba(0,0,0,0.4);--bokoui-control-border:#1d1e21;--bokoui-pressed-image:linear-gradient(180deg, #2f3135, #3b3d43);--bokoui-pressed-shadow:inset 0 3px 7px rgba(0,0,0,0.6);--bokoui-field-image:linear-gradient(180deg, #101113, #1c1d20);--bokoui-field-shadow:inset 0 3px 7px rgba(0,0,0,0.7), 0 1px 0 rgba(255,255,255,0.08);--bokoui-solid-image:linear-gradient(180deg, #bdaeff, #8f78f5);--bokoui-solid-shadow:0 3px 7px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -2px 3px rgba(40,20,120,0.4);--bokoui-solid-border:#5e48c8}
+[data-theme="terminal"]{--bokoui-radius-control:0px;--bokoui-radius-button:0px;--bokoui-radius-card:0px;--bokoui-heading-weight:700;--bokoui-heading-tracking:0em;--bokoui-btn-weight:700;--bokoui-ink-tone:50%;--bokoui-text-leading:1.5;--bokoui-font:ui-monospace, "SF Mono", Menlo, Consolas, monospace;--bokoui-font-heading:ui-monospace, "SF Mono", Menlo, Consolas, monospace}[data-theme="terminal"]:not([data-mode="dark"]){--bokoui-bg:#f4f1e4;--bokoui-fg:#14301c;--bokoui-surface:#ebe7d6;--bokoui-muted:#dcd8c4;--bokoui-muted-fg:#3e5a46;--bokoui-border:#8aa08f;--bokoui-field:#fbf9ef;--bokoui-field-border:#4c6b55;--bokoui-ring:#14301c;--bokoui-primary:#176b34;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#3e5a46;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#8a5a00;--bokoui-accent-fg:#ffffff;--bokoui-warning:#a14a07;--bokoui-warning-fg:#ffffff;--bokoui-neutral:#14301c;--bokoui-neutral-fg:#f4f1e4}[data-theme="terminal"][data-mode="dark"]{--bokoui-bg:#070b07;--bokoui-fg:#7dff9b;--bokoui-surface:#0d130d;--bokoui-muted:#142014;--bokoui-muted-fg:#6fcf86;--bokoui-border:#1f5a2c;--bokoui-field:#070b07;--bokoui-field-border:#2f8a45;--bokoui-ring:#7dff9b;--bokoui-primary:#3ddc67;--bokoui-primary-fg:#031006;--bokoui-secondary:#7dd3fc;--bokoui-secondary-fg:#031018;--bokoui-accent:#ffd166;--bokoui-accent-fg:#1a1200;--bokoui-neutral:#b7f5c6;--bokoui-neutral-fg:#031006;--bokoui-card-shadow:0 0 0 1px rgba(61,220,103,0.18)}
+[data-theme="synthwave"]{--bokoui-radius-control:0.75rem;--bokoui-radius-button:0.75rem;--bokoui-radius-card:1rem;--bokoui-heading-weight:800;--bokoui-heading-tracking:0.04em;--bokoui-heading-transform:uppercase;--bokoui-btn-weight:800;--bokoui-btn-transform:uppercase;--bokoui-btn-tracking:0.06em;--bokoui-control-bg:var(--bokoui-surface);--bokoui-page-bg:transparent}[data-theme="synthwave"]:not([data-mode="dark"]){--bokoui-bg:#fbeeff;--bokoui-fg:#2a0f4a;--bokoui-surface:#ffffff;--bokoui-muted:#f1ddff;--bokoui-muted-fg:#5b2f87;--bokoui-border:#d8b4f5;--bokoui-field:#ffffff;--bokoui-field-border:#9a5fd0;--bokoui-ring:#c000a0;--bokoui-primary:#c000a0;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#00689a;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#8a4a00;--bokoui-accent-fg:#ffffff;--bokoui-neutral:#2a0f4a;--bokoui-neutral-fg:#fbeeff;--bokoui-card-shadow:0 8px 24px rgba(192,0,160,0.15), inset 0 0 0 1px rgba(192,0,160,0.25);--bokoui-control-shadow:inset 0 0 0 1px rgba(0,104,154,0.4);--bokoui-solid-image:linear-gradient(90deg, #c000a0, #e0561f);--bokoui-solid-shadow:0 6px 18px rgba(192,0,160,0.4);--bokoui-page-image:radial-gradient(circle at 50% 110%, rgba(255,160,100,0.5), transparent 45%), linear-gradient(180deg, #fbeeff, #f3d9ff)}[data-theme="synthwave"][data-mode="dark"]{--bokoui-bg:#140a2a;--bokoui-fg:#f7ecff;--bokoui-surface:#20104a;--bokoui-muted:#2b1763;--bokoui-muted-fg:#c9b4ee;--bokoui-border:#5a2ca8;--bokoui-field:#140a2a;--bokoui-field-border:#9b6df0;--bokoui-ring:#00e5ff;--bokoui-primary:#ff3dd8;--bokoui-primary-fg:#1a0222;--bokoui-secondary:#00e5ff;--bokoui-secondary-fg:#02161a;--bokoui-accent:#ffe14d;--bokoui-accent-fg:#1a1500;--bokoui-neutral:#e8dcff;--bokoui-neutral-fg:#140a2a;--bokoui-card-image:linear-gradient(180deg, rgba(60,24,130,0.55), rgba(32,16,74,0.85));--bokoui-card-shadow:0 0 24px rgba(255,61,216,0.25), inset 0 0 0 1px rgba(255,61,216,0.35);--bokoui-control-shadow:0 0 14px rgba(0,229,255,0.3), inset 0 0 0 1px rgba(0,229,255,0.5);--bokoui-pressed-bg:var(--bokoui-muted);--bokoui-pressed-shadow:0 0 18px rgba(0,229,255,0.5), inset 0 0 0 1px rgba(0,229,255,0.8);--bokoui-field-bg:var(--bokoui-field);--bokoui-field-shadow:inset 0 0 0 1px rgba(155,109,240,0.7);--bokoui-solid-image:linear-gradient(90deg, #ff3dd8, #ff7a45);--bokoui-solid-shadow:0 0 22px rgba(255,61,216,0.65);--bokoui-page-image:radial-gradient(circle at 50% 110%, rgba(255,122,69,0.55), transparent 45%), linear-gradient(180deg, #140a2a 0%, #2a0f5c 60%, #4a1670 100%)}
+[data-theme="glassmorphism"]{--bokoui-radius-control:1rem;--bokoui-radius-button:1rem;--bokoui-radius-card:1.5rem;--bokoui-heading-weight:700;--bokoui-heading-tracking:-0.02em;--bokoui-card-backdrop:blur(24px) saturate(140%);--bokoui-card-border-width:1px;--bokoui-control-backdrop:blur(16px);--bokoui-page-bg:transparent}[data-theme="glassmorphism"]:not([data-mode="dark"]){--bokoui-bg:#dfe6fb;--bokoui-fg:#1b2144;--bokoui-surface:#eef1fd;--bokoui-muted:#e3e8fb;--bokoui-muted-fg:#44507e;--bokoui-border:#c9d1f0;--bokoui-field:#f4f6ff;--bokoui-field-border:#6a76ad;--bokoui-ring:#4b5bf0;--bokoui-primary:#4b5bf0;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#44507e;--bokoui-accent:#a21c7a;--bokoui-accent-fg:#ffffff;--bokoui-warning:#a14a07;--bokoui-warning-fg:#ffffff;--bokoui-card-bg:rgba(255,255,255,0.38);--bokoui-card-shadow:0 8px 32px rgba(60,70,160,0.18);--bokoui-card-border:rgba(255,255,255,0.7);--bokoui-control-bg:rgba(255,255,255,0.45);--bokoui-control-shadow:0 4px 16px rgba(60,70,160,0.12);--bokoui-control-border:rgba(255,255,255,0.8);--bokoui-pressed-bg:rgba(255,255,255,0.7);--bokoui-field-bg:rgba(255,255,255,0.5);--bokoui-field-border-effect:rgba(255,255,255,0.85);--bokoui-solid-image:linear-gradient(135deg, rgba(120,110,255,0.96), rgba(70,90,240,0.96));--bokoui-solid-shadow:0 8px 24px rgba(75,91,240,0.4);--bokoui-solid-border:rgba(255,255,255,0.5);--bokoui-page-image:radial-gradient(circle at 15% 10%, #c4b5fd 0%, transparent 45%), radial-gradient(circle at 85% 20%, #7dd3fc 0%, transparent 45%), radial-gradient(circle at 50% 100%, #f9a8d4 0%, transparent 50%), linear-gradient(180deg, #e8ecff, #dfe6fb)}[data-theme="glassmorphism"][data-mode="dark"]{--bokoui-bg:#0f1230;--bokoui-fg:#eef0ff;--bokoui-surface:#1a1e4a;--bokoui-muted:#1b1f4a;--bokoui-muted-fg:#b9c0f2;--bokoui-border:#3a418a;--bokoui-field:#141842;--bokoui-field-border:#6b76c9;--bokoui-ring:#8b9bff;--bokoui-primary:#8b9bff;--bokoui-primary-fg:#0b0e2a;--bokoui-secondary:#b9c0f2;--bokoui-accent:#ff9ad5;--bokoui-accent-fg:#2a0a1c;--bokoui-card-bg:rgba(255,255,255,0.08);--bokoui-card-shadow:0 8px 32px rgba(0,0,0,0.35);--bokoui-card-border:rgba(255,255,255,0.18);--bokoui-control-bg:rgba(255,255,255,0.1);--bokoui-control-shadow:0 4px 16px rgba(0,0,0,0.25);--bokoui-control-border:rgba(255,255,255,0.22);--bokoui-pressed-bg:rgba(255,255,255,0.2);--bokoui-field-bg:rgba(255,255,255,0.07);--bokoui-field-border-effect:rgba(255,255,255,0.22);--bokoui-solid-image:linear-gradient(135deg, rgba(150,160,255,0.98), rgba(110,125,255,0.98));--bokoui-solid-shadow:0 8px 24px rgba(110,125,255,0.4);--bokoui-solid-border:rgba(255,255,255,0.4);--bokoui-page-image:radial-gradient(circle at 15% 10%, rgba(139,92,246,0.55) 0%, transparent 45%), radial-gradient(circle at 85% 20%, rgba(56,189,248,0.4) 0%, transparent 45%), radial-gradient(circle at 50% 100%, rgba(236,72,153,0.4) 0%, transparent 50%), linear-gradient(180deg, #121540, #0b0e2a)}
+[data-theme="liquid-glass"]{--bokoui-radius-control:1.5rem;--bokoui-radius-button:999px;--bokoui-radius-card:2rem;--bokoui-heading-weight:700;--bokoui-heading-tracking:-0.03em;--bokoui-btn-weight:600;--bokoui-card-backdrop:blur(30px) saturate(180%);--bokoui-card-border-width:1px;--bokoui-control-backdrop:blur(24px) saturate(180%);--bokoui-page-bg:transparent}[data-theme="liquid-glass"]:not([data-mode="dark"]){--bokoui-bg:#e6ebff;--bokoui-fg:#0b1020;--bokoui-surface:#f3f6ff;--bokoui-muted:#e4e9fb;--bokoui-muted-fg:#434b66;--bokoui-border:#cfd6ee;--bokoui-field:#f6f8ff;--bokoui-field-border:#7b86b2;--bokoui-ring:#0b63e5;--bokoui-primary:#0b63e5;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#434b66;--bokoui-accent:#a1286f;--bokoui-accent-fg:#ffffff;--bokoui-card-bg:rgba(255,255,255,0.24);--bokoui-card-shadow:inset 0 1px 1px rgba(255,255,255,0.95), inset 0 -1px 1px rgba(255,255,255,0.3), 0 12px 32px rgba(20,30,90,0.12);--bokoui-card-border:rgba(255,255,255,0.55);--bokoui-control-bg:rgba(255,255,255,0.3);--bokoui-control-shadow:inset 0 1px 1px rgba(255,255,255,0.95), 0 6px 18px rgba(20,30,90,0.1);--bokoui-control-border:rgba(255,255,255,0.65);--bokoui-pressed-bg:rgba(255,255,255,0.55);--bokoui-field-bg:rgba(255,255,255,0.4);--bokoui-field-shadow:inset 0 1px 3px rgba(20,30,90,0.12);--bokoui-field-border-effect:rgba(255,255,255,0.8);--bokoui-solid-image:linear-gradient(180deg, rgba(60,140,255,0.98), rgba(11,99,229,0.98));--bokoui-solid-shadow:inset 0 1px 1px rgba(255,255,255,0.7), 0 8px 22px rgba(11,99,229,0.4);--bokoui-solid-border:rgba(255,255,255,0.55);--bokoui-page-image:radial-gradient(circle at 20% 15%, #ffd6a5 0%, transparent 40%), radial-gradient(circle at 80% 30%, #a0c4ff 0%, transparent 45%), radial-gradient(circle at 40% 90%, #bdb2ff 0%, transparent 50%), linear-gradient(180deg, #f3f6ff, #e6ebff)}[data-theme="liquid-glass"][data-mode="dark"]{--bokoui-bg:#0a0d1c;--bokoui-fg:#f2f4ff;--bokoui-surface:#151a33;--bokoui-muted:#1a2040;--bokoui-muted-fg:#b4bcdf;--bokoui-border:#2c3466;--bokoui-field:#10142a;--bokoui-field-border:#6870a6;--bokoui-ring:#6fb1ff;--bokoui-primary:#6fb1ff;--bokoui-primary-fg:#04122b;--bokoui-secondary:#b4bcdf;--bokoui-accent:#ff9ad5;--bokoui-accent-fg:#2a0a1c;--bokoui-card-bg:rgba(40,46,90,0.32);--bokoui-card-shadow:inset 0 1px 1px rgba(255,255,255,0.35), inset 0 -1px 1px rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.4);--bokoui-card-border:rgba(255,255,255,0.16);--bokoui-control-bg:rgba(60,68,120,0.35);--bokoui-control-shadow:inset 0 1px 1px rgba(255,255,255,0.35), 0 6px 18px rgba(0,0,0,0.3);--bokoui-control-border:rgba(255,255,255,0.2);--bokoui-pressed-bg:rgba(90,100,170,0.5);--bokoui-field-bg:rgba(20,24,52,0.5);--bokoui-field-shadow:inset 0 1px 3px rgba(0,0,0,0.4);--bokoui-field-border-effect:rgba(255,255,255,0.2);--bokoui-solid-image:linear-gradient(180deg, rgba(150,200,255,0.98), rgba(90,160,255,0.98));--bokoui-solid-shadow:inset 0 1px 1px rgba(255,255,255,0.7), 0 8px 22px rgba(90,160,255,0.35);--bokoui-solid-border:rgba(255,255,255,0.5);--bokoui-page-image:radial-gradient(circle at 20% 15%, rgba(255,160,100,0.35) 0%, transparent 40%), radial-gradient(circle at 80% 30%, rgba(80,130,255,0.45) 0%, transparent 45%), radial-gradient(circle at 40% 90%, rgba(150,110,255,0.45) 0%, transparent 50%), linear-gradient(180deg, #0f1330, #090b1c)}
+[data-theme="aurora"]{--bokoui-radius-control:1rem;--bokoui-radius-button:1rem;--bokoui-radius-card:1.5rem;--bokoui-heading-weight:700;--bokoui-heading-tracking:-0.02em;--bokoui-card-backdrop:blur(20px) saturate(140%);--bokoui-card-border-width:1px;--bokoui-control-backdrop:blur(14px);--bokoui-page-bg:transparent}[data-theme="aurora"]:not([data-mode="dark"]){--bokoui-bg:#eefaf7;--bokoui-fg:#10253a;--bokoui-surface:#f7fffd;--bokoui-muted:#dff3ee;--bokoui-muted-fg:#3b5a63;--bokoui-border:#c3e4dc;--bokoui-field:#fafffd;--bokoui-field-border:#5a878d;--bokoui-ring:#0f766e;--bokoui-primary:#0f766e;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#5b3fd1;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#a21c7a;--bokoui-accent-fg:#ffffff;--bokoui-card-bg:rgba(255,255,255,0.6);--bokoui-card-shadow:0 8px 28px rgba(16,90,100,0.12);--bokoui-card-border:rgba(255,255,255,0.85);--bokoui-control-bg:rgba(255,255,255,0.65);--bokoui-control-border:rgba(255,255,255,0.9);--bokoui-pressed-bg:rgba(255,255,255,0.85);--bokoui-field-bg:rgba(255,255,255,0.7);--bokoui-field-border-effect:rgba(15,118,110,0.35);--bokoui-solid-image:linear-gradient(135deg, #14b8a6, #0f766e);--bokoui-solid-shadow:0 8px 22px rgba(15,118,110,0.35);--bokoui-page-image:radial-gradient(ellipse at 15% 0%, rgba(110,231,183,0.7), transparent 50%), radial-gradient(ellipse at 85% 10%, rgba(165,180,252,0.65), transparent 50%), radial-gradient(ellipse at 50% 60%, rgba(125,211,252,0.45), transparent 55%), radial-gradient(ellipse at 10% 100%, rgba(244,184,252,0.5), transparent 50%), linear-gradient(#eefaf7, #eefaf7)}[data-theme="aurora"][data-mode="dark"]{--bokoui-bg:#070b1a;--bokoui-fg:#eaf6ff;--bokoui-surface:#0f1730;--bokoui-muted:#172140;--bokoui-muted-fg:#a9bcdf;--bokoui-border:#25345f;--bokoui-field:#0a1024;--bokoui-field-border:#5b73ad;--bokoui-ring:#5eead4;--bokoui-primary:#5eead4;--bokoui-primary-fg:#031311;--bokoui-secondary:#a78bfa;--bokoui-secondary-fg:#0b0620;--bokoui-accent:#f0abfc;--bokoui-accent-fg:#1e0425;--bokoui-card-bg:rgba(255,255,255,0.06);--bokoui-card-shadow:0 8px 32px rgba(0,0,0,0.35);--bokoui-card-border:rgba(255,255,255,0.14);--bokoui-control-bg:rgba(255,255,255,0.08);--bokoui-control-border:rgba(255,255,255,0.16);--bokoui-pressed-bg:rgba(255,255,255,0.18);--bokoui-field-bg:rgba(255,255,255,0.05);--bokoui-field-border-effect:rgba(255,255,255,0.2);--bokoui-solid-image:linear-gradient(135deg, #5eead4, #38bdf8);--bokoui-solid-shadow:0 0 24px rgba(94,234,212,0.35);--bokoui-page-image:radial-gradient(ellipse at 20% 0%, rgba(52,211,153,0.45), transparent 50%), radial-gradient(ellipse at 80% 10%, rgba(167,139,250,0.45), transparent 50%), radial-gradient(ellipse at 50% 60%, rgba(34,211,238,0.25), transparent 55%), radial-gradient(ellipse at 10% 100%, rgba(240,171,252,0.3), transparent 50%), linear-gradient(#070b1a, #070b1a)}
+[data-theme="cybercore"]{--bokoui-radius-control:0.375rem;--bokoui-radius-button:0.375rem;--bokoui-radius-card:0.5rem;--bokoui-border-width:1px;--bokoui-font:ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;--bokoui-heading-weight:700;--bokoui-heading-tracking:0.02em;--bokoui-heading-transform:uppercase;--bokoui-btn-transform:uppercase;--bokoui-btn-tracking:0.04em;--bokoui-duration:100ms}[data-theme="cybercore"]:not([data-mode="dark"]){--bokoui-bg:#eef2ef;--bokoui-fg:#0c120d;--bokoui-surface:#ffffff;--bokoui-muted:#e1e8e2;--bokoui-muted-fg:#3a4740;--bokoui-border:#0c120d;--bokoui-field:#ffffff;--bokoui-field-border:#0c120d;--bokoui-ring:#0e7a44;--bokoui-primary:#0e7a44;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#1f6b63;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#006b78;--bokoui-accent-fg:#ffffff}[data-theme="cybercore"][data-mode="dark"]{--bokoui-bg:#0a0f0c;--bokoui-fg:#d7ffe4;--bokoui-surface:#111a14;--bokoui-muted:#141f16;--bokoui-muted-fg:#9bcaa7;--bokoui-border:#2d4034;--bokoui-field:#0a0f0c;--bokoui-field-border:#5a7a64;--bokoui-ring:#39ff14;--bokoui-primary:#39ff14;--bokoui-primary-fg:#06130a;--bokoui-secondary:#00e5ff;--bokoui-secondary-fg:#001217;--bokoui-accent:#7cffb2;--bokoui-accent-fg:#04150a}
+[data-theme="cyberpunk"]{--bokoui-radius-control:0.25rem;--bokoui-radius-button:0.25rem;--bokoui-radius-card:0.5rem;--bokoui-border-width:1px;--bokoui-heading-weight:700;--bokoui-heading-tracking:0.04em;--bokoui-heading-transform:uppercase;--bokoui-btn-transform:uppercase}[data-theme="cyberpunk"]:not([data-mode="dark"]){--bokoui-bg:#f6eefc;--bokoui-fg:#180a26;--bokoui-surface:#ffffff;--bokoui-muted:#ece0fa;--bokoui-muted-fg:#4a3466;--bokoui-border:#180a26;--bokoui-field:#ffffff;--bokoui-field-border:#5a3f85;--bokoui-ring:#b000c9;--bokoui-primary:#b000c9;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#006e8f;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#d1004f;--bokoui-accent-fg:#ffffff}[data-theme="cyberpunk"][data-mode="dark"]{--bokoui-bg:#0a0414;--bokoui-fg:#f6e8ff;--bokoui-surface:#160a28;--bokoui-muted:#1c0f33;--bokoui-muted-fg:#c9a9ec;--bokoui-border:#4a2170;--bokoui-field:#0a0414;--bokoui-field-border:#8a5bc5;--bokoui-ring:#00f6ff;--bokoui-primary:#ff2fd0;--bokoui-primary-fg:#1a0215;--bokoui-secondary:#00f6ff;--bokoui-secondary-fg:#00171a;--bokoui-accent:#ffe14d;--bokoui-accent-fg:#1a1500}
+[data-theme="scrapbook"]{--bokoui-radius-control:0.9rem;--bokoui-radius-button:0.9rem;--bokoui-radius-card:1rem;--bokoui-border-width:2px;--bokoui-font-heading:"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;--bokoui-heading-weight:700;--bokoui-heading-tracking:0}[data-theme="scrapbook"]:not([data-mode="dark"]){--bokoui-bg:#f8ecd2;--bokoui-fg:#3a2a1a;--bokoui-surface:#fffaf0;--bokoui-muted:#f0dfb8;--bokoui-muted-fg:#6b5234;--bokoui-border:#3a2a1a;--bokoui-field:#fffaf0;--bokoui-field-border:#8a6a3a;--bokoui-ring:#a8431f;--bokoui-primary:#a8431f;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#3f6b4e;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#8a5c00;--bokoui-accent-fg:#ffffff;--bokoui-warning:#7a5000;--bokoui-warning-fg:#ffffff;--bokoui-danger:#b31f1f;--bokoui-danger-fg:#ffffff}[data-theme="scrapbook"][data-mode="dark"]{--bokoui-bg:#20160e;--bokoui-fg:#f6e8cf;--bokoui-surface:#2b1f14;--bokoui-muted:#352619;--bokoui-muted-fg:#cdb795;--bokoui-border:#5a4228;--bokoui-field:#20160e;--bokoui-field-border:#9a7a52;--bokoui-ring:#ff8a5c;--bokoui-primary:#ff8a5c;--bokoui-primary-fg:#2a0f04;--bokoui-secondary:#7fcf9e;--bokoui-secondary-fg:#04200f;--bokoui-accent:#ffcf52;--bokoui-accent-fg:#241a00}
+[data-theme="surrealism"]{--bokoui-radius-control:1.25rem;--bokoui-radius-button:1.25rem;--bokoui-radius-card:1.75rem;--bokoui-heading-weight:600;--bokoui-heading-tracking:-0.01em;--bokoui-duration:200ms}[data-theme="surrealism"]:not([data-mode="dark"]){--bokoui-bg:#eef0fb;--bokoui-fg:#241b3d;--bokoui-surface:#ffffff;--bokoui-muted:#e3e2f8;--bokoui-muted-fg:#574a7a;--bokoui-border:#cfc9ee;--bokoui-field:#ffffff;--bokoui-field-border:#8a7fc0;--bokoui-ring:#6a45e8;--bokoui-primary:#6a45e8;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#d6336c;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#a8406f;--bokoui-accent-fg:#ffffff}[data-theme="surrealism"][data-mode="dark"]{--bokoui-bg:#140f28;--bokoui-fg:#ece7ff;--bokoui-surface:#1f1840;--bokoui-muted:#241c4d;--bokoui-muted-fg:#bdb0e8;--bokoui-border:#4a3d85;--bokoui-field:#140f28;--bokoui-field-border:#6a5bb0;--bokoui-ring:#a98bff;--bokoui-primary:#a98bff;--bokoui-primary-fg:#190a33;--bokoui-secondary:#ff7fb0;--bokoui-secondary-fg:#330015;--bokoui-accent:#ffd166;--bokoui-accent-fg:#241a00}
+[data-theme="y2k"]{--bokoui-radius-control:1.5rem;--bokoui-radius-button:1.5rem;--bokoui-radius-card:1.5rem;--bokoui-heading-weight:800;--bokoui-btn-weight:700}[data-theme="y2k"]:not([data-mode="dark"]){--bokoui-bg:#f3f6fb;--bokoui-fg:#11151c;--bokoui-surface:#ffffff;--bokoui-muted:#e7ecf5;--bokoui-muted-fg:#4a5468;--bokoui-border:#c7d0e0;--bokoui-field:#ffffff;--bokoui-field-border:#5f7390;--bokoui-ring:#d41f82;--bokoui-primary:#d41f82;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#007884;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#6a3fe0;--bokoui-accent-fg:#ffffff}[data-theme="y2k"][data-mode="dark"]{--bokoui-bg:#0e1016;--bokoui-fg:#eef2fb;--bokoui-surface:#171b26;--bokoui-muted:#1d2230;--bokoui-muted-fg:#aab4cc;--bokoui-border:#3a4560;--bokoui-field:#0e1016;--bokoui-field-border:#5a6690;--bokoui-ring:#ff6fc0;--bokoui-primary:#ff6fc0;--bokoui-primary-fg:#22020f;--bokoui-secondary:#33e0f0;--bokoui-secondary-fg:#021a1c;--bokoui-accent:#b18aff;--bokoui-accent-fg:#140425}
+[data-theme="pixel-art"]{--bokoui-radius-control:0;--bokoui-radius-button:0;--bokoui-radius-card:0;--bokoui-border-width:2px;--bokoui-border-strength:100%;--bokoui-font:"Press Start 2P", ui-monospace, "Cascadia Mono", monospace;--bokoui-heading-transform:uppercase;--bokoui-heading-tracking:0;--bokoui-shadow-button:3px 3px 0 0 var(--bokoui-shadow-color);--bokoui-shadow-button-hover:1px 1px 0 0 var(--bokoui-shadow-color);--bokoui-shift-hover:2px 2px;--bokoui-shift-active:3px 3px;--bokoui-duration:0ms}[data-theme="pixel-art"]:not([data-mode="dark"]){--bokoui-bg:#eef0ff;--bokoui-fg:#0a0a1a;--bokoui-surface:#ffffff;--bokoui-muted:#d8dcff;--bokoui-muted-fg:#3a3a6a;--bokoui-border:#0a0a1a;--bokoui-field:#ffffff;--bokoui-field-border:#0a0a1a;--bokoui-ring:#3a5cff;--bokoui-primary:#3a5cff;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#c71f2c;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#946200;--bokoui-accent-fg:#ffffff;--bokoui-shadow-color:#0a0a1a}[data-theme="pixel-art"][data-mode="dark"]{--bokoui-bg:#0a0a1a;--bokoui-fg:#e8eaff;--bokoui-surface:#14142a;--bokoui-muted:#1c1c38;--bokoui-muted-fg:#a0a4d0;--bokoui-border:#e8eaff;--bokoui-field:#0a0a1a;--bokoui-field-border:#e8eaff;--bokoui-ring:#6fe3ff;--bokoui-primary:#6fe3ff;--bokoui-primary-fg:#0a0a1a;--bokoui-secondary:#ff5c7a;--bokoui-secondary-fg:#1a0205;--bokoui-accent:#ffe066;--bokoui-accent-fg:#1a1500;--bokoui-shadow-color:#e8eaff}
+[data-theme="editorial"]{--bokoui-radius-control:0.25rem;--bokoui-radius-button:0.25rem;--bokoui-radius-card:0.25rem;--bokoui-border-width:1px;--bokoui-font-heading:Georgia, "Times New Roman", serif;--bokoui-heading-weight:700;--bokoui-heading-tracking:-0.01em;--bokoui-text-leading:1.65;--bokoui-btn-tracking:0.02em}[data-theme="editorial"]:not([data-mode="dark"]){--bokoui-bg:#faf7f1;--bokoui-fg:#1a1a1a;--bokoui-surface:#ffffff;--bokoui-muted:#f0ebe0;--bokoui-muted-fg:#55504a;--bokoui-border:#1a1a1a;--bokoui-field:#ffffff;--bokoui-field-border:#1a1a1a;--bokoui-ring:#8a1c1c;--bokoui-primary:#8a1c1c;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#1a1a1a;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#1f3a5f;--bokoui-accent-fg:#ffffff}[data-theme="editorial"][data-mode="dark"]{--bokoui-bg:#141210;--bokoui-fg:#f3efe6;--bokoui-surface:#1d1a16;--bokoui-muted:#26221d;--bokoui-muted-fg:#bdb4a4;--bokoui-border:#f3efe6;--bokoui-field:#141210;--bokoui-field-border:#f3efe6;--bokoui-ring:#ff6b6b;--bokoui-primary:#ff6b6b;--bokoui-primary-fg:#1a0505;--bokoui-secondary:#f3efe6;--bokoui-secondary-fg:#141210;--bokoui-accent:#7aa2d4;--bokoui-accent-fg:#0a1420}
+[data-theme="maximalism"]{--bokoui-radius-control:1rem;--bokoui-radius-button:1rem;--bokoui-radius-card:1.25rem;--bokoui-heading-weight:800;--bokoui-btn-weight:700}[data-theme="maximalism"]:not([data-mode="dark"]){--bokoui-bg:#fff8f0;--bokoui-fg:#16121a;--bokoui-surface:#ffffff;--bokoui-muted:#ffe8d6;--bokoui-muted-fg:#5a4030;--bokoui-border:#16121a;--bokoui-field:#ffffff;--bokoui-field-border:#16121a;--bokoui-ring:#d1215c;--bokoui-primary:#d1215c;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#0062ff;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#946200;--bokoui-accent-fg:#ffffff}[data-theme="maximalism"][data-mode="dark"]{--bokoui-bg:#140a10;--bokoui-fg:#fff2e8;--bokoui-surface:#1f0f1a;--bokoui-muted:#2a1420;--bokoui-muted-fg:#e0b8cc;--bokoui-border:#fff2e8;--bokoui-field:#140a10;--bokoui-field-border:#fff2e8;--bokoui-ring:#ff7ab0;--bokoui-primary:#ff7ab0;--bokoui-primary-fg:#220010;--bokoui-secondary:#5c9bff;--bokoui-secondary-fg:#04142a;--bokoui-accent:#ffd166;--bokoui-accent-fg:#241a00}
+[data-theme="luxury"]{--bokoui-radius-control:0.125rem;--bokoui-radius-button:0.125rem;--bokoui-radius-card:0.25rem;--bokoui-border-width:1px;--bokoui-font-heading:"Playfair Display", Georgia, serif;--bokoui-heading-weight:600;--bokoui-heading-tracking:0.04em;--bokoui-btn-tracking:0.08em;--bokoui-btn-transform:uppercase}[data-theme="luxury"]:not([data-mode="dark"]){--bokoui-bg:#f8f5ef;--bokoui-fg:#141414;--bokoui-surface:#ffffff;--bokoui-muted:#ece4d2;--bokoui-muted-fg:#514a3a;--bokoui-border:#141414;--bokoui-field:#ffffff;--bokoui-field-border:#141414;--bokoui-ring:#9a7b2e;--bokoui-primary:#9a7b2e;--bokoui-primary-fg:#141414;--bokoui-secondary:#141414;--bokoui-secondary-fg:#f8f5ef;--bokoui-accent:#5a3e1a;--bokoui-accent-fg:#ffffff}[data-theme="luxury"][data-mode="dark"]{--bokoui-bg:#0c0c0c;--bokoui-fg:#f0e6c8;--bokoui-surface:#161616;--bokoui-muted:#201f1a;--bokoui-muted-fg:#c9bb94;--bokoui-border:#d4af37;--bokoui-field:#0c0c0c;--bokoui-field-border:#d4af37;--bokoui-ring:#d4af37;--bokoui-primary:#d4af37;--bokoui-primary-fg:#141200;--bokoui-secondary:#f0e6c8;--bokoui-secondary-fg:#0c0c0c;--bokoui-accent:#c08a3e;--bokoui-accent-fg:#140a00}
+[data-theme="sketch"]{--bokoui-radius-control:0.375rem;--bokoui-radius-button:0.375rem;--bokoui-radius-card:0.5rem;--bokoui-border-width:1px;--bokoui-heading-weight:600}[data-theme="sketch"]:not([data-mode="dark"]){--bokoui-bg:#fbfaf6;--bokoui-fg:#2b2b2b;--bokoui-surface:#ffffff;--bokoui-muted:#eeece4;--bokoui-muted-fg:#5c5c5c;--bokoui-border:#2b2b2b;--bokoui-field:#ffffff;--bokoui-field-border:#2b2b2b;--bokoui-ring:#b33a3a;--bokoui-primary:#4a4a4a;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#b33a3a;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#2f6f8f;--bokoui-accent-fg:#ffffff}[data-theme="sketch"][data-mode="dark"]{--bokoui-bg:#1c1c1c;--bokoui-fg:#ece9e2;--bokoui-surface:#262626;--bokoui-muted:#303030;--bokoui-muted-fg:#b8b4ac;--bokoui-border:#ece9e2;--bokoui-field:#1c1c1c;--bokoui-field-border:#ece9e2;--bokoui-ring:#ff8a6a;--bokoui-primary:#cfcac0;--bokoui-primary-fg:#1c1c1c;--bokoui-secondary:#ff8a6a;--bokoui-secondary-fg:#2a0a02;--bokoui-accent:#6fc3ea;--bokoui-accent-fg:#04202a}
+[data-theme="ethereal"]{--bokoui-radius-control:1.25rem;--bokoui-radius-button:1.25rem;--bokoui-radius-card:1.75rem;--bokoui-heading-weight:500;--bokoui-ring-offset:3px}[data-theme="ethereal"]:not([data-mode="dark"]){--bokoui-bg:#fbfcff;--bokoui-fg:#30324a;--bokoui-surface:#ffffff;--bokoui-muted:#eef1fb;--bokoui-muted-fg:#5c6088;--bokoui-border:#dde2f5;--bokoui-field:#ffffff;--bokoui-field-border:#6b76ad;--bokoui-ring:#4f7ff0;--bokoui-primary:#3f6fd1;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#7a4fc0;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#a8406f;--bokoui-accent-fg:#ffffff;--bokoui-warning:#7a5000;--bokoui-warning-fg:#ffffff}[data-theme="ethereal"][data-mode="dark"]{--bokoui-bg:#11131f;--bokoui-fg:#e7ebff;--bokoui-surface:#181b2c;--bokoui-muted:#1e2236;--bokoui-muted-fg:#aab0d8;--bokoui-border:#333a5c;--bokoui-field:#11131f;--bokoui-field-border:#6a76ad;--bokoui-ring:#9ab8ff;--bokoui-primary:#9ab8ff;--bokoui-primary-fg:#0a1430;--bokoui-secondary:#d9b8f5;--bokoui-secondary-fg:#230a30;--bokoui-accent:#f0b8cf;--bokoui-accent-fg:#2a0a16}
+[data-theme="bohemian"]{--bokoui-radius-control:0.75rem;--bokoui-radius-button:0.75rem;--bokoui-radius-card:1rem;--bokoui-border-width:1px;--bokoui-heading-weight:700}[data-theme="bohemian"]:not([data-mode="dark"]){--bokoui-bg:#f3e6d2;--bokoui-fg:#3a2a1c;--bokoui-surface:#fbf2e4;--bokoui-muted:#ead7ba;--bokoui-muted-fg:#6b5234;--bokoui-border:#3a2a1c;--bokoui-field:#fbf2e4;--bokoui-field-border:#8a6a44;--bokoui-ring:#a8441f;--bokoui-primary:#a8441f;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#5c6b42;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#8a5c00;--bokoui-accent-fg:#ffffff;--bokoui-success:#0f6b30;--bokoui-success-fg:#ffffff;--bokoui-warning:#7a5000;--bokoui-warning-fg:#ffffff;--bokoui-danger:#b01f1f;--bokoui-danger-fg:#ffffff}[data-theme="bohemian"][data-mode="dark"]{--bokoui-bg:#231a12;--bokoui-fg:#f3e6d2;--bokoui-surface:#2d2219;--bokoui-muted:#382b1e;--bokoui-muted-fg:#cdb795;--bokoui-border:#5a4228;--bokoui-field:#231a12;--bokoui-field-border:#9a7a52;--bokoui-ring:#ff9a6a;--bokoui-primary:#ff9a6a;--bokoui-primary-fg:#2a0f04;--bokoui-secondary:#9fc27a;--bokoui-secondary-fg:#0a1c04;--bokoui-accent:#e0b84a;--bokoui-accent-fg:#241a00}
+[data-theme="victorian"]{--bokoui-radius-control:0.5rem;--bokoui-radius-button:0.5rem;--bokoui-radius-card:0.5rem;--bokoui-border-width:2px;--bokoui-font-heading:"Playfair Display", Georgia, serif;--bokoui-heading-weight:700;--bokoui-heading-tracking:0.01em}[data-theme="victorian"]:not([data-mode="dark"]){--bokoui-bg:#f2e9d6;--bokoui-fg:#241612;--bokoui-surface:#fbf5e8;--bokoui-muted:#e6d7b8;--bokoui-muted-fg:#5c4430;--bokoui-border:#241612;--bokoui-field:#fbf5e8;--bokoui-field-border:#6b1424;--bokoui-ring:#6b1424;--bokoui-primary:#6b1424;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#1f4d3a;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#8a6a1a;--bokoui-accent-fg:#ffffff}[data-theme="victorian"][data-mode="dark"]{--bokoui-bg:#140a0c;--bokoui-fg:#f0e2c8;--bokoui-surface:#201012;--bokoui-muted:#2a1518;--bokoui-muted-fg:#cdb795;--bokoui-border:#b8860b;--bokoui-field:#140a0c;--bokoui-field-border:#b8860b;--bokoui-ring:#d4af37;--bokoui-primary:#e0536e;--bokoui-primary-fg:#1a0208;--bokoui-secondary:#3fae82;--bokoui-secondary-fg:#04140a;--bokoui-accent:#d4af37;--bokoui-accent-fg:#241a00}
+[data-theme="wabi-sabi"]{--bokoui-radius-control:0.625rem;--bokoui-radius-button:0.625rem;--bokoui-radius-card:0.875rem;--bokoui-border-width:1px;--bokoui-heading-weight:500}[data-theme="wabi-sabi"]:not([data-mode="dark"]){--bokoui-bg:#e9e3d6;--bokoui-fg:#352f28;--bokoui-surface:#f3eee2;--bokoui-muted:#ded5c2;--bokoui-muted-fg:#5c5346;--bokoui-border:#352f28;--bokoui-field:#f3eee2;--bokoui-field-border:#7a6f5c;--bokoui-ring:#7c4b3a;--bokoui-primary:#7c4b3a;--bokoui-primary-fg:#ffffff;--bokoui-secondary:#5c6447;--bokoui-secondary-fg:#ffffff;--bokoui-accent:#70513c;--bokoui-accent-fg:#ffffff;--bokoui-success:#0f6b30;--bokoui-success-fg:#ffffff;--bokoui-warning:#7a5000;--bokoui-warning-fg:#ffffff;--bokoui-danger:#a8231f;--bokoui-danger-fg:#ffffff}[data-theme="wabi-sabi"][data-mode="dark"]{--bokoui-bg:#211d17;--bokoui-fg:#e6ddc8;--bokoui-surface:#2b2620;--bokoui-muted:#35302a;--bokoui-muted-fg:#bdb4a0;--bokoui-border:#7a6f5c;--bokoui-field:#211d17;--bokoui-field-border:#8a7f68;--bokoui-ring:#d4a385;--bokoui-primary:#d4a385;--bokoui-primary-fg:#241209;--bokoui-secondary:#a3b07c;--bokoui-secondary-fg:#0f1406;--bokoui-accent:#c2a680;--bokoui-accent-fg:#241a0c}
+/* END themes */
+</style>
+<style>
+/* Tone rules, as in packages/bokoui/src/styles/tokens.css */
+[data-tone="primary"] { --tone: var(--bokoui-primary); --tone-fg: var(--bokoui-primary-fg); }
+[data-tone="secondary"] { --tone: var(--bokoui-secondary); --tone-fg: var(--bokoui-secondary-fg); }
+[data-tone="accent"] { --tone: var(--bokoui-accent); --tone-fg: var(--bokoui-accent-fg); }
+[data-tone="neutral"] { --tone: var(--bokoui-neutral); --tone-fg: var(--bokoui-neutral-fg); }
+[data-tone="success"] { --tone: var(--bokoui-success); --tone-fg: var(--bokoui-success-fg); }
+[data-tone="warning"] { --tone: var(--bokoui-warning); --tone-fg: var(--bokoui-warning-fg); }
+[data-tone="danger"] { --tone: var(--bokoui-danger); --tone-fg: var(--bokoui-danger-fg); }
+[data-tone] {
+  --tone-soft: color-mix(in srgb, var(--tone) 16%, transparent);
+  --tone-soft-hover: color-mix(in srgb, var(--tone) 26%, transparent);
+  --tone-ink: color-mix(in srgb, var(--tone) var(--bokoui-ink-tone), var(--bokoui-fg));
+  --tone-border: color-mix(in srgb, var(--tone), var(--bokoui-fg) var(--bokoui-border-strength));
+}
+:root:not([data-mode="dark"]) [data-tone="warning"] { --tone-ink: color-mix(in srgb, var(--tone) 45%, var(--bokoui-fg)); }
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--bokoui-fg); font: 400 1rem/var(--bokoui-text-leading) var(--bokoui-font);
+  background-color: var(--bokoui-bg); background-image: var(--bokoui-page-image, none); background-attachment: fixed;
+}
+h1, h2, h3, p, ul, pre { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, h3 {
+  font-family: var(--bokoui-font-heading); font-weight: var(--bokoui-heading-weight); letter-spacing: var(--bokoui-heading-tracking);
+  text-transform: var(--bokoui-heading-transform); line-height: 1.12; text-wrap: balance;
+}
+h1 { font-size: clamp(2.25rem, 1.3rem + 3.2vw, 3.75rem); line-height: 1.04; }
+h2 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.35rem); }
+h3 { font-size: 1.1rem; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: .2em; }
+button, input, select { font: inherit; color: inherit; }
+code, pre { font-family: var(--bokoui-font-mono); }
+svg { display: block; flex: none; }
+:focus-visible { outline: var(--bokoui-ring-width) solid var(--bokoui-ring); outline-offset: var(--bokoui-ring-offset); }
+[hidden] { display: none !important; }
+.wrap { width: min(80rem, 100% - 2.5rem); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: -999px; z-index: 20; padding: .6rem 1rem; background: var(--bokoui-neutral); color: var(--bokoui-neutral-fg); }
+.skip:focus { left: 1rem; top: 1rem; }
+.dim { color: var(--bokoui-muted-fg); }
+.small { font-size: .875rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; }
+.between { justify-content: space-between; }
+.stack { display: grid; gap: 1rem; align-content: start; }
+.section { padding-top: clamp(4rem, 9vw, 7rem); }
+.section-head { display: grid; gap: .75rem; max-width: 42rem; margin-bottom: 2rem; }
+
+/* Components, painted from the tokens the way the bokoui recipes do it */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.5rem; padding: 0 1rem; cursor: pointer;
+  font: var(--bokoui-btn-weight) .875rem/1.2 var(--bokoui-font); text-transform: var(--bokoui-btn-transform); letter-spacing: var(--bokoui-btn-tracking);
+  text-decoration: none; text-align: center; border: var(--bokoui-border-width) solid transparent; border-radius: var(--bokoui-radius-button);
+  transition: background-color, border-color, box-shadow, translate; transition-duration: var(--bokoui-duration); transition-timing-function: var(--bokoui-ease);
+}
+.btn:hover { translate: var(--bokoui-shift-hover); }
+.btn:active { translate: var(--bokoui-shift-active); }
+.btn-lg { min-height: 3rem; padding: 0 1.5rem; font-size: 1rem; }
+.solid {
+  color: var(--tone-fg); background-color: var(--tone); background-image: var(--bokoui-solid-image, none); border-color: var(--bokoui-solid-border, var(--tone-border));
+  box-shadow: var(--bokoui-solid-shadow, var(--bokoui-shadow-button));
+}
+.solid:hover { background-color: color-mix(in srgb, var(--tone), var(--bokoui-hover-mix)); box-shadow: var(--bokoui-shadow-button-hover); }
+.outline {
+  color: var(--tone-ink); background-color: var(--bokoui-control-bg, transparent); background-image: var(--bokoui-control-image, none);
+  border-color: var(--bokoui-control-border, var(--tone-ink)); box-shadow: var(--bokoui-control-shadow, var(--bokoui-shadow-button));
+}
+.outline:hover { background-color: var(--bokoui-control-bg-hover, var(--bokoui-control-bg, var(--tone-soft))); }
+.soft {
+  color: var(--tone-ink); background-color: var(--bokoui-control-bg, var(--tone-soft)); background-image: var(--bokoui-control-image, none);
+  border-color: var(--bokoui-control-border, transparent); box-shadow: var(--bokoui-control-shadow, none);
+}
+.soft:hover { background-color: var(--bokoui-control-bg-hover, var(--bokoui-control-bg, var(--tone-soft-hover))); }
+.ghost { color: var(--tone-ink); background: transparent; }
+.ghost:hover { background: var(--tone-soft); }
+.card {
+  min-width: 0; padding: 1.25rem; color: var(--bokoui-fg); background-color: var(--bokoui-card-bg, var(--bokoui-surface)); background-image: var(--bokoui-card-image, none);
+  border: var(--bokoui-card-border-width, var(--bokoui-border-width)) solid var(--bokoui-card-border, var(--bokoui-border));
+  border-radius: var(--bokoui-radius-card); box-shadow: var(--bokoui-card-shadow, none);
+  -webkit-backdrop-filter: var(--bokoui-card-backdrop, none); backdrop-filter: var(--bokoui-card-backdrop, none);
+}
+.badge {
+  display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0 .55rem; border-radius: var(--bokoui-radius-button);
+  color: var(--tone-ink); background: var(--tone-soft); font-size: .75rem; font-weight: var(--bokoui-btn-weight); white-space: nowrap;
+}
+.field {
+  width: 100%; min-width: 0; min-height: 2.5rem; padding: 0 .75rem; font-size: .875rem; border-radius: var(--bokoui-radius-control);
+  background-color: var(--bokoui-field-bg, var(--bokoui-field)); background-image: var(--bokoui-field-image, none);
+  border: var(--bokoui-border-width) solid var(--bokoui-field-border-effect, var(--bokoui-field-border)); box-shadow: var(--bokoui-field-shadow, none);
+}
+.field::placeholder { color: var(--bokoui-muted-fg); opacity: 1; }
+select.field {
+  appearance: none; padding-right: 2rem; cursor: pointer; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-size: .3rem .3rem; background-repeat: no-repeat; background-position: right 1.05rem center, right .75rem center;
+}
+select.field option { color: var(--bokoui-fg); background: var(--bokoui-surface); }
+.seg { display: inline-flex; padding: .2rem; gap: .15rem; border-radius: var(--bokoui-radius-control); background: var(--bokoui-muted); border: var(--bokoui-border-width) solid var(--bokoui-border); }
+.seg button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2rem; min-width: 2.25rem; padding: 0 .7rem; cursor: pointer;
+  font-size: .875rem; color: var(--bokoui-muted-fg); background: none; border: 0; border-radius: calc(var(--bokoui-radius-control) * .7);
+}
+.seg button:hover { color: var(--bokoui-fg); }
+.seg [aria-pressed="true"], .seg [aria-selected="true"] { color: var(--bokoui-primary-fg); background: var(--bokoui-primary); }
+.seg [aria-pressed="true"]:hover, .seg [aria-selected="true"]:hover { color: var(--bokoui-primary-fg); }
+
+/* Header */
+.top { position: sticky; top: 0; z-index: 10; background: var(--bokoui-bg); border-bottom: var(--bokoui-border-width) solid var(--bokoui-border); }
+.top .wrap { display: flex; align-items: center; gap: 1.5rem; min-height: 4rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; font: 700 1.2rem/1 var(--bokoui-font-heading); text-decoration: none; }
+.brand i { position: relative; width: 1.6rem; height: 1.6rem; }
+.brand i::before, .brand i::after { content: ""; position: absolute; width: 68%; height: 68%; background: var(--bokoui-primary); border-radius: min(var(--bokoui-radius-control), .35rem); }
+.brand i::after { right: 0; bottom: 0; background: var(--bokoui-accent); border-radius: min(var(--bokoui-radius-button), .6rem); }
+.top nav { display: flex; gap: 1.25rem; font-size: .9375rem; }
+.top nav a { text-decoration: none; padding: .5rem 0; }
+.top nav a:hover { text-decoration: underline; }
+.controls { display: none; align-items: center; gap: .6rem; margin-left: auto; }
+.js .controls { display: flex; }
+.controls .field { width: 11.5rem; }
+
+/* Hero: the picker is the page's main control */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; padding-top: clamp(2rem, 5vw, 4rem); }
+.intro { display: grid; gap: 1.5rem; }
+.intro .lead { font-size: 1.125rem; max-width: 34rem; }
+.install { display: flex; align-items: center; justify-content: space-between; gap: .75rem; max-width: 22rem; padding: .35rem .35rem .35rem 1rem; }
+.install code { font-size: .9375rem; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .625rem; }
+.tile {
+  position: relative; display: grid; align-content: space-between; gap: .5rem; min-height: 5.1rem; padding: .6rem .65rem; text-align: left; cursor: pointer;
+  color: var(--bokoui-fg); background-color: var(--bokoui-bg); background-image: var(--bokoui-page-image, none);
+  border: max(1px, var(--bokoui-border-width)) solid var(--bokoui-border); border-radius: min(var(--bokoui-radius-card), 1rem);
+}
+.tile:hover { border-color: var(--bokoui-fg); }
+.tile[aria-pressed="true"] { outline: 3px solid var(--page-ring); outline-offset: 2px; }
+.tile:focus-visible { outline: 3px solid var(--page-ring); outline-offset: 4px; }
+.tile-art { display: flex; align-items: center; gap: .35rem; }
+.tile-art b { font: var(--bokoui-heading-weight) 1.15rem/1 var(--bokoui-font-heading); letter-spacing: var(--bokoui-heading-tracking); margin-right: auto; }
+.tile-art i { width: 1.9rem; height: 1.05rem; background-color: var(--bokoui-primary); background-image: var(--bokoui-solid-image, none); border: var(--bokoui-border-width) solid color-mix(in srgb, var(--bokoui-primary), var(--bokoui-fg) var(--bokoui-border-strength)); border-radius: min(var(--bokoui-radius-button), 1rem); }
+.tile-art i + i { width: 1.05rem; background: var(--bokoui-accent); border-color: color-mix(in srgb, var(--bokoui-accent), var(--bokoui-fg) var(--bokoui-border-strength)); }
+.tile span:last-child { font: 500 .75rem/1.2 var(--bokoui-font); overflow-wrap: anywhere; }
+.tile.random { color: inherit; background: transparent; border-style: dashed; border-color: var(--bokoui-fg); }
+
+/* Live components */
+.stage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; }
+.stage .card { display: flex; flex-direction: column; gap: 1.1rem; }
+.stage .wide { grid-column: span 2; }
+.label { display: grid; gap: .4rem; font-size: .875rem; font-weight: 500; }
+.alert { padding: .7rem .9rem; font-size: .875rem; color: var(--tone-ink); background: var(--tone-soft); border: var(--bokoui-border-width) solid var(--tone-ink); border-radius: var(--bokoui-radius-control); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .9375rem; cursor: pointer; }
+.switch input {
+  appearance: none; flex: none; position: relative; width: 2.75rem; height: 1.5rem; margin: 0; cursor: pointer; border-radius: min(var(--bokoui-radius-button), 1rem);
+  background: var(--bokoui-muted); border: max(1px, var(--bokoui-border-width)) solid var(--bokoui-field-border);
+}
+.switch input::after {
+  content: ""; position: absolute; top: 50%; left: .2rem; width: 1rem; height: 1rem; translate: 0 -50%; background: var(--bokoui-muted-fg);
+  border-radius: min(var(--bokoui-radius-button), .75rem); transition: left var(--bokoui-duration) var(--bokoui-ease);
+}
+.switch input:checked { background: var(--bokoui-primary); border-color: var(--bokoui-primary); }
+.switch input:checked::after { left: calc(100% - 1.2rem); background: var(--bokoui-primary-fg); }
+input[type="range"] { width: 100%; margin: 0; accent-color: var(--bokoui-primary); min-height: 1.5rem; }
+.bar { height: .6rem; overflow: hidden; border-radius: min(var(--bokoui-radius-button), 1rem); background: var(--bokoui-muted); border: 1px solid var(--bokoui-border); }
+.bar i { display: block; height: 100%; width: var(--value); background-color: var(--bokoui-primary); background-image: var(--bokoui-solid-image, none); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: .6rem .75rem .6rem 0; text-align: left; border-bottom: 1px solid var(--bokoui-border); }
+th { color: var(--bokoui-muted-fg); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+td:last-child, th:last-child { text-align: right; padding-right: 0; }
+.index { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.5rem 2.5rem; margin-top: 2.5rem; }
+.index a { font-weight: 600; }
+.index p { margin-top: .25rem; }
+
+/* Demo table: one row per platform */
+.demos { padding: 0; }
+.demo { display: grid; grid-template-columns: 8rem minmax(0, 1fr) 21rem; gap: 1rem 2rem; align-items: center; padding: 1.4rem 1.5rem; }
+.demo + .demo { border-top: var(--bokoui-border-width) solid var(--bokoui-border); }
+.demo .row > :first-child { min-width: 10rem; }
+.demo h3 { font-size: 1.5rem; }
+
+/* App shell preview */
+.shells { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.5rem; align-items: end; margin-bottom: 1.5rem; }
+.window { padding: 0; overflow: hidden; display: grid; grid-template-columns: 13rem minmax(0, 1fr); min-height: 22rem; }
+.side { padding: 1rem; border-right: var(--bokoui-border-width) solid var(--bokoui-border); display: grid; gap: 1rem; align-content: start; }
+.menu { display: grid; gap: .25rem; font-size: .9rem; }
+.menu li { padding: .5rem .7rem; border-radius: var(--bokoui-radius-control); }
+.menu li:first-child { background: var(--bokoui-primary); color: var(--bokoui-primary-fg); }
+.main { padding: 1.1rem 1.25rem; display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.kpi { padding: .85rem 1rem; border-radius: var(--bokoui-radius-control); background: var(--bokoui-muted); }
+.kpi b { display: block; font: var(--bokoui-heading-weight) 1.5rem/1.3 var(--bokoui-font-heading); }
+.phone { padding: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; min-height: 25rem; border-radius: max(var(--bokoui-radius-card), 1.25rem); }
+.phone header { padding: 1rem; font-weight: 600; border-bottom: var(--bokoui-border-width) solid var(--bokoui-border); }
+.phone .main { padding: 1rem; }
+.phone .kpis { grid-template-columns: 1fr; }
+.tabbar { display: flex; border-top: var(--bokoui-border-width) solid var(--bokoui-border); font-size: .6875rem; }
+.tabbar li { flex: 1 1 0; min-width: 0; padding: .85rem .25rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabbar li:first-child { color: var(--bokoui-primary-fg); background: var(--bokoui-primary); }
+.apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; }
+.apps > div { display: grid; gap: .6rem; align-content: space-between; }
+
+/* Setup */
+.setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); align-items: start; }
+.setup .section-head { margin: 0; }
+.code { padding: 0; overflow: hidden; }
+.code-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem .75rem .6rem 1.25rem; border-bottom: var(--bokoui-border-width) solid var(--bokoui-border); }
+.code pre { padding: 1.1rem 1.25rem; overflow-x: auto; font-size: .875rem; line-height: 1.65; tab-size: 2; }
+html:not(.js) .needs-js { display: none; }
+
+footer { margin-top: clamp(4rem, 9vw, 7rem); border-top: var(--bokoui-border-width) solid var(--bokoui-border); background: var(--bokoui-bg); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; padding: 1.75rem 0; font-size: .9375rem; }
+footer span { margin-right: auto; }
+
+@media (max-width: 64rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .demo { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .demo p { grid-column: 1; grid-row: 2; }
+  .demo .row { grid-column: 2; grid-row: 1 / span 2; justify-content: flex-end; }
+}
+@media (max-width: 48rem) {
+  .top nav { display: none; }
+  .top .wrap { gap: .75rem; }
+  .controls { gap: .4rem; min-width: 0; }
+  .controls .field { width: auto; flex: 1 1 8rem; max-width: 9.5rem; }
+  .controls .seg button { padding: 0 .4rem; min-width: 2rem; }
+  /* Four rows that scroll sideways, so the rest of the page stays close */
+  .tiles { grid-template-columns: none; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: 7.4rem; overflow-x: auto; margin-inline: -1.25rem; padding: .5rem 1.25rem 1rem; }
+  .stage, .apps, .setup { grid-template-columns: minmax(0, 1fr); }
+  .stage .wide { grid-column: auto; }
+  .demo { grid-template-columns: minmax(0, 1fr); }
+  .demo p, .demo .row { grid-column: 1; grid-row: auto; justify-content: flex-start; }
+  .shells { grid-template-columns: minmax(0, 1fr); }
+  .window { display: none; }
+  .phone { width: min(18rem, 100%); margin-inline: auto; }
+}
+@media (max-width: 23rem) { .brand span { display: none; } }
+@media (pointer: coarse) { .btn, .field, .seg button { min-height: 2.75rem; } }
+
+/* Picking a style opens it outward from the tile that was pressed */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: open-style 550ms cubic-bezier(.3, 0, .2, 1); mix-blend-mode: normal; }
+@keyframes open-style { from { clip-path: circle(0 at var(--x, 50%) var(--y, 0)); } to { clip-path: circle(150vmax at var(--x, 50%) var(--y, 0)); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+</style>
 </head>
 <body>
-<main>
-  <h1>bokoui</h1>
-  <p class="lead">Themeable UI components for Tailwind CSS v4 and React Native: 20 design styles, light and dark modes, one package for React, Vue and Expo.</p>
-  <pre><code>npm i bokoui</code></pre>
+<a class="skip" href="#main">Skip to content</a>
 
-  <h2>Platform demos</h2>
-  <div class="grid">
-    <section class="card">
-      <h3>React</h3><p>Next.js demo of every component, with API tables.</p>
-      <div class="links"><a class="btn primary" href="react/">Open demo</a><a class="btn" href="react/setup/">Setup</a><a class="btn" href="react/docs/">Docs</a></div>
-    </section>
-    <section class="card">
-      <h3>Vue</h3><p>Nuxt demo using the Vue 3 bindings.</p>
-      <div class="links"><a class="btn primary" href="vue/">Open demo</a><a class="btn" href="vue/setup">Setup</a><a class="btn" href="vue/docs/">Docs</a></div>
-    </section>
-    <section class="card">
-      <h3>Expo</h3><p>React Native components, running here as a web build.</p>
-      <div class="links"><a class="btn primary" href="expo/">Open demo</a><a class="btn" href="expo/setup">Setup</a><a class="btn" href="expo/docs/">Docs</a></div>
-    </section>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#main" aria-label="bokoui, top of page"><i></i><span>bokoui</span></a>
+    <nav aria-label="Page">
+      <a href="#demos">Demos</a>
+      <a href="#components">Components</a>
+      <a href="#setup">Setup</a>
+      <a href="https://github.com/goribco/bokoui">GitHub</a>
+    </nav>
+    <div class="controls">
+      <label class="sr" for="style">Style</label>
+      <select class="field" id="style"></select>
+      <div class="seg" role="group" aria-label="Color mode" id="modes">
+        <button type="button" data-set-mode="light" aria-label="Light" title="Light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg></button>
+        <button type="button" data-set-mode="dark" aria-label="Dark" title="Dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
+        <button type="button" data-set-mode="system" aria-label="Same as device" title="Same as device"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <div class="intro">
+      <h1>One component library, <span data-theme-count>34</span> looks</h1>
+      <p class="lead dim">bokoui gives your React, Vue and Expo apps the same themeable components, in light and dark. <span class="needs-js">Pick a style and this whole page changes into it.</span></p>
+      <div class="row">
+        <a class="btn btn-lg solid" data-tone="primary" href="#demos">Open a demo</a>
+        <a class="btn btn-lg outline" data-tone="neutral" href="#setup">Set it up</a>
+      </div>
+      <div class="card install">
+        <code id="install">npm i bokoui</code>
+        <button type="button" class="btn ghost needs-js" data-tone="neutral" data-copy="install">Copy</button>
+      </div>
+    </div>
+    <div class="tiles needs-js" id="tiles" role="group" aria-label="Design styles"></div>
   </div>
 
-  <h2>Reference apps</h2>
-  <p class="lead" style="font-size:1rem">A full application shell (sidebar, header, footer, mobile navigation, organisation switching, roles, i18n) built only from bokoui.</p>
-  <div class="grid">
-    <section class="card">
-      <h3>Next.js layouts</h3><p>The full shell in Next.js. This hosted copy is a static build: sample data runs in your browser and there is no sign-in.</p>
-      <div class="links"><a class="btn primary" href="next-layouts/">Open demo</a><a class="btn" href="https://github.com/goribco/bokoui/tree/main/examples/next-js-layouts">Source</a></div>
-    </section>
-    <section class="card">
-      <h3>Nuxt layouts</h3><p>The same shell and pages on Vue 3 and Nuxt. Any email and password sign in; sample data only.</p>
-      <div class="links"><a class="btn primary" href="vue-layouts/">Open demo</a><a class="btn" href="https://github.com/goribco/bokoui/tree/main/examples/nuxt-js-layouts">Source</a></div>
-    </section>
-    <section class="card">
-      <h3>Expo layouts</h3><p>The same shell on React Native with expo-router, running as a web build.</p>
-      <div class="links"><a class="btn primary" href="expo-layouts/">Open demo</a><a class="btn" href="https://github.com/goribco/bokoui/tree/main/examples/expo-js-layouts">Source</a></div>
-    </section>
-  </div>
+  <section class="wrap section" id="demos">
+    <div class="section-head">
+      <h2>Try every component</h2>
+      <p class="dim">The same component set on three platforms. <span class="needs-js" id="carry"></span></p>
+    </div>
+    <div class="card demos">
+      <div class="demo">
+        <h3>React</h3>
+        <p class="dim">Next.js demo of every component, with API tables.</p>
+        <div class="row"><a class="btn solid" data-tone="primary" href="react/">Open React demo</a><a class="btn ghost" data-tone="neutral" href="react/setup/" aria-label="React setup">Setup</a><a class="btn ghost" data-tone="neutral" href="react/docs/" aria-label="React docs">Docs</a></div>
+      </div>
+      <div class="demo">
+        <h3>Vue</h3>
+        <p class="dim">Nuxt demo using the Vue 3 bindings.</p>
+        <div class="row"><a class="btn solid" data-tone="primary" href="vue/">Open Vue demo</a><a class="btn ghost" data-tone="neutral" href="vue/setup" aria-label="Vue setup">Setup</a><a class="btn ghost" data-tone="neutral" href="vue/docs/" aria-label="Vue docs">Docs</a></div>
+      </div>
+      <div class="demo">
+        <h3>Expo</h3>
+        <p class="dim">React Native components, running here as a web build.</p>
+        <div class="row"><a class="btn solid" data-tone="primary" href="expo/">Open Expo demo</a><a class="btn ghost" data-tone="neutral" href="expo/setup" aria-label="Expo setup">Setup</a><a class="btn ghost" data-tone="neutral" href="expo/docs/" aria-label="Expo docs">Docs</a></div>
+      </div>
+    </div>
+  </section>
 
-  <footer>
+  <section class="wrap section" id="components">
+    <div class="section-head">
+      <h2>See a style at work</h2>
+      <p class="dim">These samples are painted with bokoui's own theme tokens. Use them, then switch style in the header.</p>
+    </div>
+    <div class="stage">
+      <form class="card" id="invite">
+        <h3>Invite a teammate</h3>
+        <label class="label">Email<input class="field" type="email" name="email" placeholder="name@example.com" autocomplete="off" required></label>
+        <label class="label">Role<select class="field" name="role"><option>Member</option><option>Editor</option><option>Admin</option></select></label>
+        <button class="btn solid" data-tone="primary">Send invite</button>
+        <p class="alert" data-tone="success" role="status" hidden></p>
+      </form>
+      <div class="card">
+        <h3>Notifications</h3>
+        <label class="switch">Email updates<input type="checkbox" role="switch" checked></label>
+        <label class="switch">Push messages<input type="checkbox" role="switch" checked></label>
+        <label class="switch">Weekly summary<input type="checkbox" role="switch"></label>
+        <label class="label"><span class="row between">Volume <output id="volume-out">60%</output></span><input type="range" id="volume" value="60"></label>
+      </div>
+      <div class="card">
+        <h3>Buttons and badges</h3>
+        <div class="row"><button type="button" class="btn solid" data-tone="primary">Solid</button><button type="button" class="btn outline" data-tone="primary">Outline</button><button type="button" class="btn soft" data-tone="primary">Soft</button><button type="button" class="btn ghost" data-tone="primary">Ghost</button></div>
+        <div class="row"><button type="button" class="btn soft" data-tone="secondary">Secondary</button><button type="button" class="btn soft" data-tone="accent">Accent</button><button type="button" class="btn soft" data-tone="danger">Delete</button></div>
+        <div class="row"><span class="badge" data-tone="success">Active</span><span class="badge" data-tone="warning">Pending</span><span class="badge" data-tone="danger">Failed</span><span class="badge" data-tone="neutral">Draft</span></div>
+      </div>
+      <div class="card wide">
+        <h3>Projects</h3>
+        <div class="scroll" tabindex="0" role="region" aria-label="Projects table">
+          <table>
+            <thead><tr><th scope="col">Project</th><th scope="col">Platform</th><th scope="col">Status</th><th scope="col">Tasks left</th></tr></thead>
+            <tbody>
+              <tr><td>Clinic booking</td><td>React</td><td><span class="badge" data-tone="success">Active</span></td><td>12</td></tr>
+              <tr><td>Pharmacy orders</td><td>Vue</td><td><span class="badge" data-tone="warning">Pending</span></td><td>4</td></tr>
+              <tr><td>Club members</td><td>Expo</td><td><span class="badge" data-tone="neutral">Draft</span></td><td>27</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Messages</h3>
+        <p class="alert" data-tone="success">Your changes are saved.</p>
+        <p class="alert" data-tone="warning">Your trial ends in three days.</p>
+        <p class="alert" data-tone="danger">The card was declined. Try another one.</p>
+      </div>
+    </div>
+    <ul class="index">
+      <li><a href="react/forms/">Forms</a><p class="dim small">Input, Select, Combobox, DatePicker, Checkbox, Switch, Slider, Rating, FileUpload</p></li>
+      <li><a href="react/display/">Data display</a><p class="dim small">Card, Badge, Avatar, Tag, Image, Stepper, EmptyState</p></li>
+      <li><a href="react/table/">Table</a><p class="dim small">Static tables, sorting, paging and density</p></li>
+      <li><a href="react/feedback/">Feedback</a><p class="dim small">Alert, Toast, Progress, Skeleton, Spinner</p></li>
+      <li><a href="react/overlays/">Overlays</a><p class="dim small">Modal, Drawer, Popover, Tooltip, Menu</p></li>
+      <li><a href="react/navigation/">Navigation</a><p class="dim small">Navbar, Sidebar, Breadcrumb, Pagination</p></li>
+      <li><a href="react/tabs/">Tabs</a> and <a href="react/accordion/">Accordion</a><p class="dim small">Switch between views, or fold them away</p></li>
+      <li><a href="react/patterns/">Patterns</a><p class="dim small">Sign-in form, dashboard, settings, multi-step wizard</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap section" id="apps">
+    <div class="section-head">
+      <h2>Start from a full app</h2>
+      <p class="dim">A complete application shell built only from bokoui: sidebar, header, footer, mobile navigation, organisation switching, roles and two languages.<span class="needs-js"> Change the organisation, role or language to see it respond.</span></p>
+    </div>
+    <div class="shells needs-js">
+      <div class="card window">
+        <div class="side">
+          <label><span class="sr">Organisation</span><select class="field" id="org"><option value="hospital">City Hospital</option><option value="pharmacy">Green Pharmacy</option></select></label>
+          <ul class="menu" data-menu></ul>
+        </div>
+        <div class="main">
+          <div class="row between">
+            <div class="seg" role="group" aria-label="Role"><button type="button" data-role="admin" aria-pressed="true">Admin</button><button type="button" data-role="member" aria-pressed="false">Member</button></div>
+            <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="bn" lang="bn" aria-pressed="false">বাংলা</button></div>
+          </div>
+          <h3 data-text="dashboard"></h3>
+          <div class="kpis" data-kpis></div>
+          <div class="stack small"><div data-text="progress"></div><div class="bar" style="--value:72%"><i></i></div></div>
+        </div>
+      </div>
+      <div class="card phone">
+        <header data-org-name></header>
+        <div class="main"><h3 data-text="dashboard"></h3><div class="kpis" data-kpis></div></div>
+        <ul class="tabbar" data-menu="3"></ul>
+      </div>
+    </div>
+    <div class="apps">
+      <div><h3>Next.js</h3><p class="dim small">A static build: sample data runs in your browser and there is no sign-in.</p><div class="row"><a class="btn solid" data-tone="primary" href="next-layouts/">Open Next.js app</a><a class="btn ghost" data-tone="neutral" href="https://github.com/goribco/bokoui/tree/main/examples/next-js-layouts" aria-label="Next.js app source">Source</a></div></div>
+      <div><h3>Nuxt</h3><p class="dim small">The same shell and pages on Vue 3. Any email and password sign in; sample data only.</p><div class="row"><a class="btn solid" data-tone="primary" href="vue-layouts/">Open Nuxt app</a><a class="btn ghost" data-tone="neutral" href="https://github.com/goribco/bokoui/tree/main/examples/nuxt-js-layouts" aria-label="Nuxt app source">Source</a></div></div>
+      <div><h3>Expo</h3><p class="dim small">The same shell on React Native with expo-router, running as a web build.</p><div class="row"><a class="btn solid" data-tone="primary" href="expo-layouts/">Open Expo app</a><a class="btn ghost" data-tone="neutral" href="https://github.com/goribco/bokoui/tree/main/examples/expo-js-layouts" aria-label="Expo app source">Source</a></div></div>
+    </div>
+  </section>
+
+  <section class="wrap section setup" id="setup">
+    <div class="section-head">
+      <h2>Add it to your project</h2>
+      <p class="dim">Install the package, wrap your app in the theme provider, and use the components. React and Vue need Tailwind CSS 4.1 or later; Expo needs SDK 54 or later and no CSS.</p>
+      <div class="row"><a class="btn outline" data-tone="neutral" id="guide" href="react/setup/">Read the React guide</a></div>
+    </div>
+    <div class="card code">
+      <div class="code-top">
+        <div class="seg needs-js" role="tablist" aria-label="Platform" id="tabs">
+          <button type="button" role="tab" id="tab-react" aria-controls="snippet" aria-selected="true">React</button>
+          <button type="button" role="tab" id="tab-vue" aria-controls="snippet" aria-selected="false" tabindex="-1">Vue</button>
+          <button type="button" role="tab" id="tab-expo" aria-controls="snippet" aria-selected="false" tabindex="-1">Expo</button>
+        </div>
+        <button type="button" class="btn ghost needs-js" data-tone="neutral" data-copy="code">Copy</button>
+      </div>
+      <pre id="snippet" role="tabpanel" aria-labelledby="tab-react" tabindex="0"><code id="code">/* app/globals.css */
+@import "tailwindcss";
+@import "bokoui/styles.css";
+
+// app/layout.tsx
+import { ThemeProvider } from "bokoui/react/theme";
+import { ThemeScript } from "bokoui/react/theme-script";
+
+export default function RootLayout({ children }) {
+  return (
+    &lt;html lang="en" data-theme="flat" data-mode="light" suppressHydrationWarning&gt;
+      &lt;head&gt;&lt;ThemeScript /&gt;&lt;/head&gt;
+      &lt;body&gt;&lt;ThemeProvider&gt;{children}&lt;/ThemeProvider&gt;&lt;/body&gt;
+    &lt;/html&gt;
+  );
+}
+
+// any page
+import { Button } from "bokoui/react";
+
+&lt;Button color="primary" size="lg"&gt;Save&lt;/Button&gt;</code></pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>bokoui, MIT licensed</span>
     <a href="https://github.com/goribco/bokoui">GitHub</a>
     <a href="https://github.com/goribco/bokoui/tree/main/docs">Project docs</a>
     <a href="https://github.com/goribco/bokoui/tree/main/packages/bokoui#readme">README</a>
-  </footer>
-</main>
+  </div>
+</footer>
+<div class="sr" role="status" id="status"></div>
+
 <script>
-// Served by run.sh the demos live on other ports; the hosted site uses the relative paths.
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-  var ports = { react: 3002, vue: 3003, expo: 3001, "next-layouts": 3004, "expo-layouts": 3005, "vue-layouts": 3006 };
-  document.querySelectorAll("a[href]").forEach(function (a) {
-    var m = a.getAttribute("href").match(/^([a-z-]+)\/(.*)$/);
-    if (m && ports[m[1]] && !/docs\/$/.test(m[2])) a.href = location.protocol + "//" + location.hostname + ":" + ports[m[1]] + "/" + m[2];
+var $ = function (s) { return document.querySelector(s); };
+var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+/* Style and mode */
+var tiles = $("#tiles"), picker = $("#style");
+THEMES.forEach(function (t) {
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "tile"; b.dataset.theme = t[0];
+  b.innerHTML = '<span class="tile-art" aria-hidden="true"><b>Aa</b><i></i><i></i></span><span></span>';
+  b.lastChild.textContent = t[1];
+  b.addEventListener("click", function (e) { choose({ style: t[0] }, e); });
+  tiles.appendChild(b);
+  picker.add(new Option(t[1], t[0]));
+});
+var random = document.createElement("button");
+random.type = "button"; random.className = "tile random";
+random.innerHTML = '<span class="tile-art" aria-hidden="true"><b>?</b></span><span>Surprise me</span>';
+random.addEventListener("click", function (e) {
+  var others = THEMES.filter(function (t) { return t[0] !== state.style; });
+  choose({ style: others[Math.floor(Math.random() * others.length)][0] }, e);
+});
+tiles.appendChild(random);
+
+function labelOf(id) { return THEMES.filter(function (t) { return t[0] === id; })[0][1]; }
+function render() {
+  paintRoot();
+  // Tiles redefine the tokens, so the selected outline needs the page's ring color.
+  var root = document.documentElement;
+  tiles.style.setProperty("--page-ring", getComputedStyle(root).getPropertyValue("--bokoui-ring"));
+  $$(".tile[data-theme]").forEach(function (b) {
+    b.dataset.mode = resolvedMode();
+    b.setAttribute("aria-pressed", b.dataset.theme === state.style);
+  });
+  picker.value = state.style;
+  $$("[data-set-mode]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.setMode === state.mode); });
+  $("#carry").textContent = isLocal ? "" : "They open in the style you have on now: " + labelOf(state.style) + ".";
+}
+function save() { store.set(STYLE_KEY, state.style); store.set(MODE_KEY, state.mode); }
+function choose(next, e) {
+  var r = e.currentTarget.getBoundingClientRect(), root = document.documentElement;
+  root.style.setProperty("--x", r.left + r.width / 2 + "px");
+  root.style.setProperty("--y", r.top + r.height / 2 + "px");
+  if (next.style) state.style = next.style;
+  if (next.mode) state.mode = next.mode;
+  save();
+  $("#status").textContent = labelOf(state.style) + " style, " + resolvedMode() + " mode";
+  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.startViewTransition(render).ready.catch(function () {}); // a quick second pick skips the first
+  } else render();
+}
+picker.addEventListener("change", function (e) { choose({ style: picker.value }, e); });
+$$("[data-set-mode]").forEach(function (b) { b.addEventListener("click", function (e) { choose({ mode: b.dataset.setMode }, e); }); });
+darkQuery.addEventListener("change", render);
+// Coming back from a demo, or another tab, may have changed the saved style.
+function reload() {
+  var s = store.get(STYLE_KEY), m = store.get(MODE_KEY);
+  if (THEMES.some(function (t) { return t[0] === s; })) state.style = s;
+  if (["light", "dark", "system"].indexOf(m) >= 0) state.mode = m;
+  render();
+}
+addEventListener("storage", reload);
+addEventListener("pageshow", function (e) { if (e.persisted) reload(); });
+render();
+
+/* Samples */
+$("#volume").addEventListener("input", function () {
+  $("#volume-out").textContent = this.value + "%";
+});
+$("#invite").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var note = this.querySelector(".alert");
+  note.hidden = false;
+  note.textContent = "Sample only: " + this.email.value + " would be invited as " + this.role.value + ".";
+  this.email.value = "";
+});
+
+/* App shell preview */
+var TEXT = {
+  en: { dashboard: "Dashboard", progress: "Monthly goal, 72%", patients: "Patients", appointments: "Appointments", orders: "Orders", stock: "Stock", members: "Members", settings: "Settings" },
+  bn: { dashboard: "ড্যাশবোর্ড", progress: "মাসিক লক্ষ্য, ৭২%", patients: "রোগী", appointments: "অ্যাপয়েন্টমেন্ট", orders: "অর্ডার", stock: "স্টক", members: "সদস্য", settings: "সেটিংস" }
+};
+var ORGS = {
+  hospital: { menu: ["dashboard", "patients", "appointments"], numbers: [["patients", 248], ["appointments", 36]] },
+  pharmacy: { menu: ["dashboard", "orders", "stock"], numbers: [["orders", 91], ["stock", 1204]] }
+};
+var shell = { org: "hospital", role: "admin", lang: "en" };
+function renderShell() {
+  var t = TEXT[shell.lang], org = ORGS[shell.org], menu = org.menu.concat(shell.role === "admin" ? ["members", "settings"] : []);
+  var number = new Intl.NumberFormat(shell.lang === "bn" ? "bn-BD" : "en");
+  $$("[data-text]").forEach(function (el) { el.textContent = t[el.dataset.text]; el.lang = shell.lang; });
+  $$("[data-menu]").forEach(function (el) {
+    el.lang = shell.lang;
+    el.innerHTML = menu.slice(0, +el.dataset.menu || menu.length).map(function (k) { return "<li>" + t[k] + "</li>"; }).join("");
+  });
+  $$("[data-kpis]").forEach(function (el) {
+    el.lang = shell.lang;
+    el.innerHTML = org.numbers.map(function (n) { return '<div class="kpi"><span class="small">' + t[n[0]] + "</span><b>" + number.format(n[1]) + "</b></div>"; }).join("");
+  });
+  $("[data-org-name]").textContent = $("#org").selectedOptions[0].text;
+  ["role", "lang"].forEach(function (key) {
+    $$("button[data-" + key + "]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset[key] === shell[key]); });
   });
 }
+$("#org").addEventListener("change", function () { shell.org = this.value; renderShell(); });
+["role", "lang"].forEach(function (key) {
+  $$("button[data-" + key + "]").forEach(function (b) { b.addEventListener("click", function () { shell[key] = b.dataset[key]; renderShell(); }); });
+});
+renderShell();
+
+/* Setup snippets */
+var SNIPPETS = {
+  react: $("#code").textContent,
+  vue: [
+    "/* app/assets/css/main.css */", '@import "tailwindcss";', '@import "bokoui/styles.css";', "",
+    "<!-- app/app.vue -->", "<script setup lang=\"ts\">", "import { ThemeProvider, buildThemeScript } from 'bokoui/vue'", "",
+    "useHead({", "  script: [{ innerHTML: buildThemeScript(), tagPosition: 'head', tagPriority: 'critical' }],", "})", "<\/script>", "",
+    "<template>", "  <ThemeProvider>", "    <NuxtPage />", "  </ThemeProvider>", "</template>", "",
+    "<!-- any page -->", '<Button color="primary" size="lg">Save</Button>'
+  ].join("\n"),
+  expo: [
+    "# also install the two peer packages", "npx expo install bokoui @react-native-async-storage/async-storage expo-blur", "",
+    "// app/_layout.tsx", 'import { ThemeProvider, Button } from "bokoui/expo";', 'import AsyncStorage from "@react-native-async-storage/async-storage";', "",
+    "export default function App() {", "  return (", '    <ThemeProvider defaultStyle="material" storage={AsyncStorage}>',
+    '      <Button color="primary" onPress={() => {}}>Save</Button>', "    </ThemeProvider>", "  );", "}"
+  ].join("\n")
+};
+var GUIDES = { react: ["React", "react/setup/"], vue: ["Vue", "vue/setup"], expo: ["Expo", "expo/setup"] };
+var tabs = $$("#tabs [role=tab]");
+function selectTab(tab) {
+  var id = tab.id.slice(4);
+  tabs.forEach(function (b) { b.setAttribute("aria-selected", b === tab); b.tabIndex = b === tab ? 0 : -1; });
+  $("#snippet").setAttribute("aria-labelledby", tab.id);
+  $("#code").textContent = SNIPPETS[id];
+  $("#guide").textContent = "Read the " + GUIDES[id][0] + " guide";
+  $("#guide").href = demoUrl(GUIDES[id][1]);
+}
+tabs.forEach(function (tab, i) {
+  tab.addEventListener("click", function () { selectTab(tab); });
+  tab.addEventListener("keydown", function (e) {
+    var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    var next = tabs[(i + step + tabs.length) % tabs.length];
+    next.focus(); selectTab(next);
+  });
+});
+
+$$("[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var source = document.getElementById(b.dataset.copy), done = function (text) {
+      b.textContent = text; $("#status").textContent = text;
+      clearTimeout(b.timer); b.timer = setTimeout(function () { b.textContent = "Copy"; }, 1600);
+    };
+    var fallback = function () { getSelection().selectAllChildren(source); done("Selected"); };
+    if (navigator.clipboard) navigator.clipboard.writeText(source.textContent).then(function () { done("Copied"); }, fallback);
+    else fallback();
+  });
+});
+
+/* Demo links. Served by run.sh the demos live on other ports; the hosted site uses the relative paths. */
+function demoUrl(href) {
+  var ports = { react: 3002, vue: 3003, expo: 3001, "next-layouts": 3004, "expo-layouts": 3005, "vue-layouts": 3006 };
+  var m = isLocal && href.match(/^([a-z-]+)\/(.*)$/);
+  return m && ports[m[1]] && !/docs\/$/.test(m[2]) ? location.protocol + "//" + location.hostname + ":" + ports[m[1]] + "/" + m[2] : href;
+}
+$$("a[href]").forEach(function (a) {
+  var href = a.getAttribute("href");
+  if (!/^[a-z-]+\//.test(href)) return;
+  a.href = demoUrl(href);
+  a.addEventListener("click", save); // so the demo opens in what is on screen, even before a style was picked
+});
 </script>
 </body>
 </html>
